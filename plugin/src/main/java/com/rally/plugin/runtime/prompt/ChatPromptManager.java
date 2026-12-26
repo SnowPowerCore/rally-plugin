@@ -49,10 +49,6 @@ public final class ChatPromptManager implements Listener {
         player.sendMessage(messages.format("prompt_start", "{keyword}", CANCEL_KEYWORD));
     }
 
-    public boolean isCapturing(UUID playerId) {
-        return captures.containsKey(playerId);
-    }
-
     @EventHandler(priority = EventPriority.LOWEST)
     public void onChat(io.papermc.paper.event.player.AsyncChatEvent event) {
         Capture capture = captures.remove(event.getPlayer().getUniqueId());

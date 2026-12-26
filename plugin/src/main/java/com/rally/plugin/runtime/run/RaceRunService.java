@@ -20,7 +20,6 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
-import java.util.function.Consumer;
 
 /**
  * Owns run state: start on the start line, ordered checkpoints, finish.
@@ -39,7 +38,6 @@ public final class RaceRunService {
     private final Map<String, Map<UUID, RaceRun>> runsByRace = new LinkedHashMap<>();
     /** Last pass of each checkpoint index per race, for delta comparisons. */
     private final Map<String, Map<Integer, LastPass>> lastCheckpointPass = new LinkedHashMap<>();
-    private final List<Consumer<RaceRun>> finishHandlers = new ArrayList<>();
 
     private record LastPass(UUID racerId, long offsetMillis) {
     }
@@ -57,10 +55,6 @@ public final class RaceRunService {
         this.messages = messages;
         this.plugin = plugin;
         this.scoreboards = scoreboards;
-    }
-
-    public void addFinishHandler(Consumer<RaceRun> handler) {
-        finishHandlers.add(handler);
     }
 
     public void loadPersisted() {
@@ -155,9 +149,6 @@ public final class RaceRunService {
         broadcast(race, "run_finished",
             "{player}", racerName,
             "{time}", TimeFormat.format(time));
-        for (Consumer<RaceRun> handler : finishHandlers) {
-            handler.accept(run);
-        }
         flushRaceAsync(race.id());
         Player racer = Bukkit.getPlayer(run.racerId());
         if (racer != null) {

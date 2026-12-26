@@ -32,10 +32,6 @@ public final class Settings {
         return clamp(root.has("updatePeriodTicks") ? root.get("updatePeriodTicks").getAsInt() : 10, 2, 100);
     }
 
-    public boolean broadcastCheckpoints() {
-        return !root.has("broadcastCheckpoints") || root.get("broadcastCheckpoints").getAsBoolean();
-    }
-
     public int activeRunsFlushSeconds() {
         return clamp(root.has("activeRunsFlushSeconds") ? root.get("activeRunsFlushSeconds").getAsInt() : 30, 5, 600);
     }

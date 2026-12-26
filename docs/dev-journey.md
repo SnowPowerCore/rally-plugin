@@ -34,7 +34,7 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 | [MarkerLine.java](../core/src/main/java/com/rally/core/model/MarkerLine.java) · [MarkerKind.java](../core/src/main/java/com/rally/core/model/MarkerKind.java) | same kind+index = one crossing line; checkpoints order-sensitive |
 | [RaceRun.java](../core/src/main/java/com/rally/core/model/RaceRun.java) | epoch-millis timing (restart-safe); ordered `checkpointEpochMillis` list, index = checkpoint index |
 | [RaceStage.java](../core/src/main/java/com/rally/core/model/RaceStage.java) · [RacerEntry.java](../core/src/main/java/com/rally/core/model/RacerEntry.java) | tiny, but the stage enum drives everything downstream |
-| [TimeFormat.java](../core/src/main/java/com/rally/core/TimeFormat.java) · [DeltaFormat.java](../core/src/main/java/com/rally/core/DeltaFormat.java) | `m:ss.SS` used by chat/scoreboard/stats; `±x.xxs` signed delta helper |
+| [TimeFormat.java](../core/src/main/java/com/rally/core/TimeFormat.java) | `m:ss.SS` used by chat/scoreboard/stats |
 
 ## Stop 4 — Infrastructure (~20 min)
 
@@ -87,7 +87,7 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 |---|---|
 | [InventoryRenderer.java](../plugin/src/main/java/com/rally/plugin/ui/InventoryRenderer.java) | the dispatch contract (omega pattern): renderer registers by layout id; service holds no switch |
 | [RaceUiService.java](../plugin/src/main/java/com/rally/plugin/ui/RaceUiService.java) | thin now: open from JSON layout, decorate layout items (PDC), dispatch to the renderer map; adding a screen = new class + one Multibinder line |
-| [UiComponents.java](../plugin/src/main/java/com/rally/plugin/ui/UiComponents.java) | shared blocks written once: `firstByAction`, `rename`, `stampEditorAction`, `markerLabel`, `buildMarkerItem` (single source for shown + handed items), `prettyMaterial` |
+| [UiComponents.java](../plugin/src/main/java/com/rally/plugin/ui/UiComponents.java) | shared blocks written once: `firstByAction`, `rename`, `markerLabel`, `buildMarkerItem` (single source for shown + handed items), `prettyMaterial` |
 | `ui/render/*Renderer.java` (8 classes) | one class per screen: [Setup](../plugin/src/main/java/com/rally/plugin/ui/render/SetupRenderer.java), [CheckpointAdjust](../plugin/src/main/java/com/rally/plugin/ui/render/CheckpointAdjustRenderer.java), [CaptureAdjust](../plugin/src/main/java/com/rally/plugin/ui/render/CaptureAdjustRenderer.java), [Racers](../plugin/src/main/java/com/rally/plugin/ui/render/RacersRenderer.java) (also owns shared `paginate`), [RacersAdded](../plugin/src/main/java/com/rally/plugin/ui/render/RacersAddedRenderer.java), [Stats](../plugin/src/main/java/com/rally/plugin/ui/render/StatsRenderer.java), [Blocks](../plugin/src/main/java/com/rally/plugin/ui/render/BlocksRenderer.java) (holder arg = target kind), [Misc](../plugin/src/main/java/com/rally/plugin/ui/render/MiscRenderer.java) |
 | [RallyModule.java](../plugin/src/main/java/com/rally/plugin/di/RallyModule.java) | `Multibinder<InventoryRenderer>` — the registration point for new screens |
 | [RaceEditorHolder.java](../plugin/src/main/java/com/rally/plugin/ui/RaceEditorHolder.java) | carries layoutId + raceId + page + arg (arg loss was the block-picker bug) |
@@ -109,8 +109,8 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 |---|---|
 | [defaults/items.json](../plugin/src/main/resources/defaults/items.json) | every display item + `additionalInfo.editorAction/blockKind/markerKind` — the data→logic bridge |
 | [defaults/invs.json](../plugin/src/main/resources/defaults/invs.json) | 8 layouts; slots are furniture, dynamic rows filled by code |
-| [defaults/messages.json](../plugin/src/main/resources/defaults/messages.json) | 137 keys incl. scoreboard (`sb_*`), help (`help_*`), stage messages |
-| [defaults/settings.json](../plugin/src/main/resources/defaults/settings.json) | only the remaining tunables (update period, broadcast, flush interval) |
+| [defaults/messages.json](../plugin/src/main/resources/defaults/messages.json) | 131 keys incl. scoreboard (`sb_*`), help (`help_*`), stage messages |
+| [defaults/settings.json](../plugin/src/main/resources/defaults/settings.json) | only the remaining tunables (update period, flush interval) |
 
 ## Stop 12 — Runtime artifacts (~5 min)
 

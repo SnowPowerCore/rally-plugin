@@ -51,12 +51,6 @@ public final class UiComponents {
         stack.editMeta(meta -> meta.displayName(ColorCodes.component(legacyText)));
     }
 
-    public void stampEditorAction(ItemStack stack, String action) {
-        stack.editMeta(meta -> meta.getPersistentDataContainer().set(
-            RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
-            PersistentDataType.STRING, action));
-    }
-
     /** Display label for a marker handout ("Checkpoint N" / start / finish). */
     public String markerLabel(MarkerKind kind, int index) {
         return kind == MarkerKind.CHECKPOINT

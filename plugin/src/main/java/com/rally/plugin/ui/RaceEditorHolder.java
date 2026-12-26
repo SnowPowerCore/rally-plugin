@@ -42,10 +42,6 @@ public final class RaceEditorHolder implements InventoryHolder {
         return page;
     }
 
-    public void setPage(int page) {
-        this.page = page;
-    }
-
     @Override
     public Inventory getInventory() {
         return inventory;

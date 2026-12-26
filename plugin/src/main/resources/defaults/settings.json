@@ -1,5 +1,4 @@
 {
   "updatePeriodTicks": 10,
-  "broadcastCheckpoints": true,
   "activeRunsFlushSeconds": 30
 }

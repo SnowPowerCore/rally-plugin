@@ -206,10 +206,6 @@ public final class RaceDefinition {
         });
     }
 
-    public boolean removeLine(MarkerKind kind, int index) {
-        return markers.removeIf(line -> line.kind() == kind && line.index() == index);
-    }
-
     public Optional<MarkerLine> startLine() {
         return line(MarkerKind.START, 0);
     }

@@ -14,8 +14,6 @@ public final class RallyConstants {
 
     public static final String NAMESPACE = "rally";
 
-    public static final String PLUGIN_NAME = "Rally";
-
     public static final String ITEMS_FILE_NAME = "items.json";
     public static final String INVS_FILE_NAME = "invs.json";
     public static final String SETTINGS_FILE_NAME = "settings.json";
@@ -28,8 +26,6 @@ public final class RallyConstants {
 
     // Chunk PDC prefix for placed marker blocks: rally:marker.<lx>_<y>_<lz>
     public static final String MARKER_PDC_PREFIX = "marker.";
-    // Item PDC key identifying a marker block item before placement: rally:marker_item
-    public static final String MARKER_ITEM_PDC_KEY = "marker_item";
 
     // Item PDC keys for editor items: action + target racer.
     public static final String EDITOR_ACTION_PDC_KEY = "editor_action";

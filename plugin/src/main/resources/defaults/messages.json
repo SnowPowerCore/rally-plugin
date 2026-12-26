@@ -46,9 +46,6 @@
   "leaderboard_on": "&aLeaderboard enabled for &f{race}&a.",
   "leaderboard_off": "&cLeaderboard disabled for &f{race}&c.",
   "leaderboard_stats_hint": "&7Full ranked data: &e/rally stats {race}",
-  "scoreboard_title": "&6&l{race}",
-  "time_line": "&7Time: &f{time}",
-  "progress_line": "&7Checkpoints: &f{count}&7/&f{total}",
   "results_cleared": "&aResults cleared for &f{race}&a.",
   "config_reloaded": "&aConfiguration reloaded.",
   "usage_stage": "&e/rally stage <race> <ready|start|stop|setup>",
@@ -84,9 +81,7 @@
   "sb_title": "&6&l{race}",
   "sb_stage_line": "&7Stage: &f{stage}",
   "sb_racers_line": "&7Running: &f{running}&7/&f{total}",
-  "sb_runner_line": "&e{player} &7{count}/{total} &a{time}",
   "sb_time_line": "&7Time: &f{time}",
-  "sb_progress_line": "&7Checkpoints: &f{count}&7/&f{total}",
   "sb_best_overall_line": "&6Best overall: &f{time}",
   "marker_item_lore": "&7Marker of race &f{race}",
   "blocks_entry": "&f{material}",
@@ -134,7 +129,6 @@
   "help_short_reset": "clear all results of a race",
   "help_detail_reset": "Empties the results file; the leaderboard restarts empty. Active runs are cancelled.",
   "help_short_reload": "reload all JSON configuration",
-  "help_detail_reload": "Re-reads settings.json, messages.json, items.json and invs.json from the plugin data folder.",
-  "usage_rename": "&eRename via the Race Setup inventory."
+  "help_detail_reload": "Re-reads settings.json, messages.json, items.json and invs.json from the plugin data folder."
 }
 

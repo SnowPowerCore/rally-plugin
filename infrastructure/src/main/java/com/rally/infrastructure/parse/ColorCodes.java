@@ -21,10 +21,4 @@ public final class ColorCodes {
         return LEGACY.deserialize(legacyText);
     }
 
-    public static String plain(String legacyText) {
-        if (legacyText == null || legacyText.isEmpty()) {
-            return "";
-        }
-        return legacyText.replaceAll("&[0-9a-fk-orx]", "");
-    }
 }
