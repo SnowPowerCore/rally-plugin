@@ -3,6 +3,7 @@ package com.rally.plugin.command;
 import com.rally.core.model.RaceDefinition;
 import com.rally.infrastructure.parse.Materials;
 import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -41,6 +42,9 @@ public final class VehicleRaceSubCommand extends RallySubCommand {
         if (race == null) {
             sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
             return true;
+        }
+        if (!RaceAccess.canManage(race, sender)) {
+            return RaceAccess.deny(player, messages, race);
         }
 
         String action = args[2].toLowerCase(Locale.ROOT);

@@ -34,6 +34,10 @@ public final class RaceDefinition {
     private final Map<String, String> markerMaterials = new LinkedHashMap<>();
     /** Beam color of the lit checkpoint/finish markers; see {@link BeaconColor}. */
     private BeaconColor beaconColor = BeaconColor.OFF;
+    /** Creator of the race; null on legacy races (manageable by anyone). */
+    private UUID ownerUuid;
+    /** Display name of {@link #ownerUuid} at creation time. */
+    private String ownerName;
 
     public RaceDefinition(String id, String name) {
         this.id = id;
@@ -99,6 +103,30 @@ public final class RaceDefinition {
 
     public void setBeaconColor(BeaconColor beaconColor) {
         this.beaconColor = beaconColor == null ? BeaconColor.OFF : beaconColor;
+    }
+
+    /** Registers the creator as the race owner (immutable afterwards). */
+    public void setOwner(UUID ownerId, String ownerDisplayName) {
+        this.ownerUuid = ownerId;
+        this.ownerName = ownerDisplayName;
+    }
+
+    public UUID ownerUuid() {
+        return ownerUuid;
+    }
+
+    /** Display name of the owner, or {@code null} for legacy races. */
+    public String ownerName() {
+        return ownerName;
+    }
+
+    /**
+     * Ownership rule: races without an owner (created before ownership
+     * existed, or by console) can be managed by anyone; owned races only by
+     * their owner. Console always passes.
+     */
+    public boolean isManageableBy(UUID playerId, boolean console) {
+        return console || ownerUuid == null || ownerUuid.equals(playerId);
     }
 
     public boolean addRacer(RacerEntry racer) {

@@ -2,6 +2,7 @@ package com.rally.plugin.command;
 
 import com.rally.plugin.ui.render.SetupRenderer;
 import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.ui.RaceUiService;
 import jakarta.inject.Inject;
@@ -34,6 +35,11 @@ public final class CreateRaceSubCommand extends RallySubCommand {
         String name = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
         String id = RaceManager.normalize(name);
         if (races.create(name)) {
+            // The creator becomes the race owner — only they manage the race.
+            races.get(id).ifPresent(race -> {
+                race.setOwner(player.getUniqueId(), player.getName());
+                races.save(race);
+            });
             sender.sendMessage(messages.format("race_created", "{race}", name));
             ui.open(player, SetupRenderer.INVENTORY_ID, id, 0);
         } else {

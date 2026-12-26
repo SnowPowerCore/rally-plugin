@@ -33,6 +33,7 @@ public final class StageSwitchAction implements EditorAction {
             case SETUP -> stages.toReady(context.player(), race.id());
             case READY -> stages.toRunning(context.player(), race.id());
             case RUNNING -> stages.stop(context.player(), race.id());
+            case PAUSED -> stages.resumeFromPause(context.player(), race.id());
             case ENDED -> stages.toSetup(context.player(), race.id());
         };
         if (changed && race.stage() != RaceStage.ENDED) {

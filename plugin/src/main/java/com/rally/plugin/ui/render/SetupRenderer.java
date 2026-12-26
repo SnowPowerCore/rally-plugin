@@ -40,6 +40,7 @@ public final class SetupRenderer implements InventoryRenderer {
                 case SETUP -> "stage_action_ready";
                 case READY -> "stage_action_start";
                 case RUNNING -> "stage_action_stop";
+                case PAUSED -> "stage_action_resume";
                 case ENDED -> "stage_action_setup";
             };
             ui.rename(stage, messages.text(labelKey, "{stage}", race.stage().name()));
@@ -47,6 +48,7 @@ public final class SetupRenderer implements InventoryRenderer {
                 case SETUP -> "LIME_DYE";
                 case READY -> "GREEN_WOOL";
                 case RUNNING -> "RED_WOOL";
+                case PAUSED -> "ORANGE_WOOL";
                 case ENDED -> "GRAY_DYE";
             }));
         }

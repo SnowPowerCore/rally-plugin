@@ -2,6 +2,7 @@ package com.rally.plugin.command;
 
 import com.rally.core.model.RaceStage;
 import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.stage.RaceStageService;
 import jakarta.inject.Inject;
@@ -33,6 +34,14 @@ public final class StageRaceSubCommand extends RallySubCommand {
         if (args.length < 3) {
             sender.sendMessage(messages.format("usage_stage"));
             return true;
+        }
+        var target = races.get(RaceManager.normalize(args[1])).orElse(null);
+        if (target == null) {
+            sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
+            return true;
+        }
+        if (!RaceAccess.canManage(target, sender)) {
+            return RaceAccess.deny(player, messages, target);
         }
         String action = args[2].toLowerCase(Locale.ROOT);
         boolean ok = switch (action) {

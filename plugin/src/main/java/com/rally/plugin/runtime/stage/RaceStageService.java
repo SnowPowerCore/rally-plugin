@@ -8,6 +8,7 @@ import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
 import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.StartCountdownService;
+import com.rally.plugin.runtime.pause.RacePauseService;
 import com.rally.plugin.runtime.run.RaceRunService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -30,6 +31,7 @@ public final class RaceStageService {
     private final RaceRunService runs;
     private final RaceScoreboardService scoreboards;
     private final StartCountdownService countdown;
+    private final RacePauseService pauses;
     private final Messages messages;
     private final CheckpointBeaconService beacons;
 
@@ -39,12 +41,14 @@ public final class RaceStageService {
                             RaceScoreboardService scoreboards,
                             StartCountdownService countdown,
                             Messages messages,
+                            RacePauseService pauses,
                             CheckpointBeaconService beacons) {
         this.races = races;
         this.runs = runs;
         this.scoreboards = scoreboards;
         this.countdown = countdown;
         this.messages = messages;
+        this.pauses = pauses;
         this.beacons = beacons;
     }
 
@@ -64,7 +68,9 @@ public final class RaceStageService {
         if (race == null) {
             return false;
         }
-        if (race.stage() != RaceStage.SETUP && race.stage() != RaceStage.RUNNING) {
+        if (race.stage() != RaceStage.SETUP
+            && race.stage() != RaceStage.RUNNING
+            && race.stage() != RaceStage.PAUSED) {
             return false;
         }
         if (race.stage() == RaceStage.SETUP) {
@@ -93,8 +99,16 @@ public final class RaceStageService {
             }
             return false;
         }
-        race.setStage(RaceStage.RUNNING);
-        races.save(race);
+        if (!races.activate(race.id())) {
+            // Atomic single-RUNNING-slot rule: another race holds the slot.
+            RaceDefinition other = races.runningRace();
+            if (actor != null) {
+                actor.sendMessage(messages.format("race_already_running",
+                    "{race}", race.name(),
+                    "{other}", other == null ? "?" : other.name()));
+            }
+            return false;
+        }
         broadcastStage(race, "stage_running");
         countdown.startCountdown(race);
         // Runs restored after a restart have no lights yet (memory-only state).
@@ -104,10 +118,11 @@ public final class RaceStageService {
         return true;
     }
 
-    /** Stop back to READY (from RUNNING) — the stop compensation. */
+    /** Stop back to READY (from RUNNING or PAUSED) — the stop compensation. */
     public boolean stop(Player actor, String raceId) {
         RaceDefinition race = races.get(raceId).orElse(null);
-        if (race == null || race.stage() != RaceStage.RUNNING) {
+        if (race == null
+            || (race.stage() != RaceStage.RUNNING && race.stage() != RaceStage.PAUSED)) {
             return false;
         }
         compensateStop(race);
@@ -131,9 +146,22 @@ public final class RaceStageService {
         return true;
     }
 
-    /** Compensation applied at every transition out of RUNNING. */
+    /** Resume from PAUSED: 10s title countdown, then movement + clocks. */
+    public boolean resumeFromPause(Player actor, String raceId) {
+        RaceDefinition race = races.get(raceId).orElse(null);
+        if (race == null || race.stage() != RaceStage.PAUSED) {
+            if (actor != null && race != null) {
+                actor.sendMessage(messages.format("race_not_paused", "{race}", race.name()));
+            }
+            return false;
+        }
+        return pauses.beginResume(race);
+    }
+
+    /** Compensation applied at every transition out of RUNNING/PAUSED. */
     private void compensateStop(RaceDefinition race) {
         countdown.cancelCountdown(race.id());
+        pauses.cancelPause(race.id());
         // Only racers ever hold a rally sidebar; bystanders are untouched.
         for (RacerEntry racer : race.racers()) {
             Player player = Bukkit.getPlayer(racer.playerId());

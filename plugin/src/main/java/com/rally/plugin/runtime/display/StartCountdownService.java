@@ -32,21 +32,30 @@ public final class StartCountdownService {
     public static final long PENALTY_MILLIS = 5_000L;
 
     private final JavaPlugin plugin;
+    private final com.rally.plugin.runtime.Messages messages;
     /** Races currently counting down (early starts are penalized). */
     private final Set<String> countingDown = ConcurrentHashMap.newKeySet();
     /** Racers who already jumped the start per race; they stop seeing the countdown. */
     private final Map<String, Set<UUID>> startedByRace = new ConcurrentHashMap<>();
     /** Active countdown task per race id, cancelled on GO or compensation. */
     private final Map<String, BukkitTask> tasksByRace = new ConcurrentHashMap<>();
+    /** Resume completions: executed at GO, dropped on compensation. */
+    private final Map<String, Runnable> onGoByRace = new ConcurrentHashMap<>();
 
     @Inject
-    public StartCountdownService(JavaPlugin plugin) {
+    public StartCountdownService(JavaPlugin plugin, com.rally.plugin.runtime.Messages messages) {
         this.plugin = plugin;
+        this.messages = messages;
     }
 
     /** True while the race's start countdown is still running (before "GO!"). */
     public boolean isCountingDown(String raceId) {
         return countingDown.contains(raceId);
+    }
+
+    /** True while any countdown (start or resume) is in flight for the race. */
+    public boolean hasActiveCountdown(String raceId) {
+        return countingDown.contains(raceId) || tasksByRace.containsKey(raceId);
     }
 
     /** A racer crossed the start line early: stop showing them the countdown. */
@@ -60,6 +69,25 @@ public final class StartCountdownService {
     public void startCountdown(RaceDefinition race) {
         countingDown.add(race.id());
         startedByRace.put(race.id(), ConcurrentHashMap.newKeySet());
+        startTitles(race, subtitle(race, "countdown_subtitle"), null);
+    }
+
+    /**
+     * Pause-resume countdown: same 10s titles to every registered racer (no
+     * started-racer filtering — everyone is mid-race), no jump-penalty
+     * window; {@code onGo} runs at GO (never on compensation).
+     */
+    public void startResumeCountdown(RaceDefinition race, Runnable onGo) {
+        onGoByRace.put(race.id(), onGo);
+        startTitles(race, subtitle(race, "resume_subtitle"), onGo);
+    }
+
+    private net.kyori.adventure.text.Component subtitle(RaceDefinition race, String key) {
+        return messages.format(key, "{race}", race.name());
+    }
+
+    /** Shared countdown task; {@code onGo} non-null marks a resume countdown. */
+    private void startTitles(RaceDefinition race, net.kyori.adventure.text.Component subtitle, Runnable onGo) {
         var taskRef = new Object() {
             BukkitTask task;
         };
@@ -69,14 +97,17 @@ public final class StartCountdownService {
             @Override
             public void run() {
                 if (secondsLeft <= 0) {
+                    Runnable go = onGoByRace.remove(race.id());
+                    cancelCountdown(race.id());
                     broadcastTitle(race, Component.text("GO!"),
                         Component.text(race.name() + " has started!",
                             net.kyori.adventure.text.format.NamedTextColor.GREEN));
-                    cancelCountdown(race.id());
+                    if (go != null) {
+                        go.run();
+                    }
                     return;
                 }
-                broadcastTitle(race, Component.text(String.valueOf(secondsLeft)),
-                    Component.text("Get ready for " + race.name() + "!"));
+                broadcastTitle(race, Component.text(String.valueOf(secondsLeft)), subtitle);
                 secondsLeft--;
             }
         }, 0L, 20L);
@@ -90,6 +121,7 @@ public final class StartCountdownService {
     public void cancelCountdown(String raceId) {
         countingDown.remove(raceId);
         startedByRace.remove(raceId);
+        onGoByRace.remove(raceId); // dropped, never run on compensation
         BukkitTask task = tasksByRace.remove(raceId);
         if (task != null) {
             task.cancel();

@@ -2,5 +2,6 @@
   "updatePeriodTicks": 10,
   "activeRunsFlushSeconds": 30,
   "beaconRefreshPeriodTicks": 20,
-  "promptTimeoutTicks": 600
+  "promptTimeoutTicks": 600,
+  "pauseAutoResumeDelayTicks": 60
 }

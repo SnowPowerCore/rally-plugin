@@ -1,6 +1,7 @@
 package com.rally.plugin.runtime;
 
 import com.rally.core.model.RaceDefinition;
+import com.rally.core.model.RaceStage;
 import com.rally.infrastructure.storage.RaceRepository;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -108,6 +109,41 @@ public final class RaceManager {
         if (repository.save(race)) {
             fireChange();
         }
+    }
+
+    /**
+     * Atomically moves the race into RUNNING — the single-RUNNING-slot rule:
+     * at most one rally race may be active at a time. The slot check and the
+     * stage write happen under the manager lock, so two concurrent starts
+     * (command, stage button, resume GO) can never both win. Accepts a race
+     * in READY (start) or PAUSED (resume); anything else is rejected. False
+     * leaves the race untouched.
+     */
+    public synchronized boolean activate(String raceId) {
+        RaceDefinition race = races.get(normalize(raceId));
+        if (race == null
+            || (race.stage() != RaceStage.READY && race.stage() != RaceStage.PAUSED)) {
+            return false;
+        }
+        for (RaceDefinition other : races.values()) {
+            if (other != race && other.stage() == RaceStage.RUNNING) {
+                return false;
+            }
+        }
+        race.setStage(RaceStage.RUNNING);
+        repository.save(race);
+        fireChange();
+        return true;
+    }
+
+    /** The currently RUNNING race, or null — used for denial messages. */
+    public RaceDefinition runningRace() {
+        for (RaceDefinition race : races.values()) {
+            if (race.stage() == RaceStage.RUNNING) {
+                return race;
+            }
+        }
+        return null;
     }
 
     public Map<String, RaceDefinition> all() {

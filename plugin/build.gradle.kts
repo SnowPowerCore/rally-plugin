@@ -20,6 +20,10 @@ dependencies {
 
     implementation("com.google.inject:guice:7.0.0")
     implementation("jakarta.inject:jakarta.inject-api:2.0.1")
+
+    testImplementation("org.junit.jupiter:junit-jupiter:6.1.3")
+    testImplementation("org.assertj:assertj-core:3.27.6")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher:6.1.3")
 }
 
 java {
@@ -32,6 +36,10 @@ java {
 tasks {
     jar {
         enabled = false
+    }
+
+    test {
+        useJUnitPlatform()
     }
 
     shadowJar {

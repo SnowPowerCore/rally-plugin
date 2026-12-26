@@ -3,6 +3,7 @@ package com.rally.plugin.command;
 import com.rally.infrastructure.item.ItemRegistry;
 import com.rally.infrastructure.inv.InventoryLoader;
 import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.Settings;
 import com.rally.plugin.ui.RaceUiService;
@@ -33,9 +34,13 @@ public final class EditRaceSubCommand extends RallySubCommand {
             sender.sendMessage(messages.format("usage_edit"));
             return true;
         }
-        races.get(args[1]).ifPresentOrElse(
-            race -> editorUi.open(player, SetupRenderer.INVENTORY_ID, race.id(), 0),
-            () -> sender.sendMessage(messages.format("race_not_found", "{race}", args[1])));
+        races.get(args[1]).ifPresentOrElse(race -> {
+            if (!RaceAccess.canManage(race, sender)) {
+                RaceAccess.deny(player, messages, race);
+                return;
+            }
+            editorUi.open(player, SetupRenderer.INVENTORY_ID, race.id(), 0);
+        }, () -> sender.sendMessage(messages.format("race_not_found", "{race}", args[1])));
         return true;
     }
 

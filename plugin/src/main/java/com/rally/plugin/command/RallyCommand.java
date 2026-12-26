@@ -32,7 +32,8 @@ public final class RallyCommand implements CommandExecutor, TabCompleter {
                         InfoRaceSubCommand info, ListRacesSubCommand list, LeaderboardRaceSubCommand leaderboard,
                         VehicleRaceSubCommand vehicle, StageRaceSubCommand stage,
                         StatsRaceSubCommand stats, HelpSubCommand help,
-                        ResetRaceSubCommand reset, ReloadSubCommand reload) {
+                        ResetRaceSubCommand reset, ReloadSubCommand reload,
+                        ContinueRaceSubCommand continueRace) {
         this.messages = messages;
         this.registry = registry;
         register(create);
@@ -47,6 +48,7 @@ public final class RallyCommand implements CommandExecutor, TabCompleter {
         register(help);
         register(reset);
         register(reload);
+        register(continueRace);
     }
 
     private void register(RallySubCommand subCommand) {
