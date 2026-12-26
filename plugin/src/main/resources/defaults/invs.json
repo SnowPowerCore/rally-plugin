@@ -1,0 +1,107 @@
+[
+  {
+    "id": "rally_setup",
+    "type": "CHEST",
+    "size": 36,
+    "name": "&bRace Setup: {race} &8[{stage}]",
+    "items": [
+      {"slot": 2, "referenceId": "rally:ui/rename"},
+      {"slot": 4, "referenceId": "rally:ui/checkpoints"},
+      {"slot": 6, "referenceId": "rally:ui/capture"},
+
+      {"slot": 11, "referenceId": "rally:ui/racers"},
+      {"slot": 13, "referenceId": "rally:ui/racers_list"},
+      {"slot": 15, "referenceId": "rally:ui/clear_racers"},
+
+      {"slot": 20, "referenceId": "rally:ui/misc"},
+      {"slot": 22, "referenceId": "rally:ui/stage"},
+      {"slot": 24, "referenceId": "rally:ui/leaderboard"},
+
+      {"slot": 35, "referenceId": "rally:ui/close"}
+    ]
+  },
+  {
+    "id": "rally_capture_adjust",
+    "type": "CHEST",
+    "size": 27,
+    "name": "&bCapture Area (Y): {race}",
+    "items": [
+      {"slot": 10, "referenceId": "rally:ui/num_minus_10"},
+      {"slot": 11, "referenceId": "rally:ui/num_minus_1"},
+      {"slot": 13, "referenceId": "rally:ui/num_current"},
+      {"slot": 15, "referenceId": "rally:ui/num_plus_1"},
+      {"slot": 16, "referenceId": "rally:ui/num_plus_10"},
+      {"slot": 26, "referenceId": "rally:ui/back"}
+    ]
+  },
+  {
+    "id": "rally_checkpoint_adjust",
+    "type": "CHEST",
+    "size": 27,
+    "name": "&bCheckpoints: {race}",
+    "items": [
+      {"slot": 10, "referenceId": "rally:ui/num_minus_10"},
+      {"slot": 11, "referenceId": "rally:ui/num_minus_1"},
+      {"slot": 13, "referenceId": "rally:ui/num_current"},
+      {"slot": 15, "referenceId": "rally:ui/num_plus_1"},
+      {"slot": 16, "referenceId": "rally:ui/num_plus_10"},
+      {"slot": 26, "referenceId": "rally:ui/back"}
+    ]
+  },
+  {
+    "id": "rally_racers",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&dRacers: {race}",
+    "items": [
+      {"slot": 45, "referenceId": "rally:ui/racers_cancel"},
+      {"slot": 48, "referenceId": "rally:ui/page_prev"},
+      {"slot": 50, "referenceId": "rally:ui/page_next"}
+    ]
+  },
+  {
+    "id": "rally_racers_added",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&fRacers in {race}",
+    "items": [
+      {"slot": 45, "referenceId": "rally:ui/racers_cancel"}
+    ]
+  },
+  {
+    "id": "rally_misc",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&6Race Misc: {race}",
+    "items": [
+      {"slot": 2, "referenceId": "rally:ui/block_start"},
+      {"slot": 3, "referenceId": "rally:ui/block_finish"},
+      {"slot": 6, "referenceId": "rally:ui/block_checkpoint"},
+      {"slot": 45, "referenceId": "rally:ui/back"},
+      {"slot": 49, "referenceId": "rally:ui/leaderboard"}
+    ]
+  },
+  {
+    "id": "rally_stats",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&6Stats: {race}",
+    "items": [
+      {"slot": 49, "referenceId": "rally:ui/stats_info"},
+      {"slot": 45, "referenceId": "rally:ui/close"},
+      {"slot": 48, "referenceId": "rally:ui/page_prev"},
+      {"slot": 50, "referenceId": "rally:ui/page_next"}
+    ]
+  },
+  {
+    "id": "rally_blocks",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&eBlock for {kind}: {race}",
+    "items": [
+      {"slot": 45, "referenceId": "rally:ui/racers_cancel"},
+      {"slot": 48, "referenceId": "rally:ui/page_prev"},
+      {"slot": 50, "referenceId": "rally:ui/page_next"}
+    ]
+  }
+]

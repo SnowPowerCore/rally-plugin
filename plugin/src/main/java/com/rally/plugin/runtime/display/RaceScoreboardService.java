@@ -1,0 +1,174 @@
+package com.rally.plugin.runtime.display;
+
+import com.rally.core.TimeFormat;
+import com.rally.core.model.RaceDefinition;
+import com.rally.core.model.RaceRun;
+import com.rally.plugin.runtime.Messages;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import org.bukkit.ChatColor;
+import org.bukkit.entity.Player;
+import org.bukkit.scoreboard.DisplaySlot;
+import org.bukkit.scoreboard.Objective;
+
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+import java.util.function.LongSupplier;
+
+/**
+ * One sidebar for everyone, in sections:
+ * 1. race info (name in the title, stage, running/total racers)
+ * 2. one-liner statistics of every current racer (checkpoint ticks + time)
+ * 3. personal section for the viewer while running: live time, best time,
+ *    colored delta against the previous racer at the last checkpoint
+ * 4. leaderboard while enabled
+ * The objective is unregistered before re-render so updates never collide.
+ */
+@Singleton
+public final class RaceScoreboardService {
+
+    private static final String OBJECTIVE_NAME = "rally";
+    private static final int MAX_SCORE = 15;
+
+    private final Messages messages;
+
+    @Inject
+    public RaceScoreboardService(Messages messages) {
+        this.messages = messages;
+    }
+
+    /**
+     * @param bestOverall the race's single best finished time, shown when the
+     *        leaderboard is enabled; null otherwise
+     * @param previousCheckpointOffsets for the viewer's last passed checkpoint:
+     *        the offset (run-relative ms) of the previous racer's pass, empty
+     *        when no one has passed it yet
+     */
+    public void render(Player player,
+                       RaceDefinition race,
+                       List<RaceRun> activeRuns,
+                       Map<UUID, Long> bestByRacer,
+                       Map<UUID, Long> previousCheckpointOffsets,
+                       Long bestOverall) {
+        if (!online(player)) {
+            return;
+        }
+        Objective objective = freshObjective(player, race);
+        if (objective == null) {
+            return;
+        }
+
+        int score = MAX_SCORE;
+        UUID viewerId = player.getUniqueId();
+
+        // Section 1: race info.
+        set(objective, line("sb_stage_line", "{stage}", race.stage().name()), score--);
+        set(objective, line("sb_racers_line",
+            "{running}", String.valueOf(activeRuns.size()),
+            "{total}", String.valueOf(race.racers().size())), score--);
+        if (score >= 1) {
+            set(objective, ChatColor.DARK_GRAY + "------------", score--);
+        }
+
+        // Section 2: one-liner per running racer.
+        for (RaceRun run : activeRuns) {
+            if (score < 1) {
+                break;
+            }
+            set(objective, racerLine(race, run), score--);
+        }
+
+        // Section 3: personal statistics for the viewer.
+        RaceRun ownRun = null;
+        for (RaceRun run : activeRuns) {
+            if (run.racerId().equals(viewerId)) {
+                ownRun = run;
+                break;
+            }
+        }
+        if (ownRun != null && score >= 3) {
+            set(objective, ChatColor.DARK_GRAY + "------------", score--);
+            long live = ownRun.isFinished() ? ownRun.finishTimeMillis() : ownRun.elapsedAt(System.currentTimeMillis());
+            set(objective, line("sb_time_line", "{time}", TimeFormat.format(live)), score--);
+            Long best = bestByRacer.get(viewerId);
+            if (best != null) {
+                set(objective, line("sb_best_line", "{time}", TimeFormat.format(best)), score--);
+            }
+            Long previous = previousCheckpointOffsets.get(viewerId);
+            if (previous != null) {
+                int lastIndex = ownRun.checkpointsPassed() - 1;
+                if (lastIndex >= 0) {
+                    long ownOffset = ownRun.checkpointEpochMillis().get(lastIndex) - ownRun.startEpochMillis();
+                    long delta = ownOffset - previous;
+                    set(objective, deltaLine(delta), score--);
+                }
+            }
+        }
+
+        // Section 4: single best-overall record while the leaderboard is on.
+        if (score >= 1 && bestOverall != null) {
+            set(objective, "", score--);
+            set(objective, line("sb_best_overall_line", "{time}", TimeFormat.format(bestOverall)), score--);
+        }
+    }
+
+    private String racerLine(RaceDefinition race, RaceRun run) {
+        StringBuilder ticks = new StringBuilder();
+        int total = race.checkpointCount();
+        int passed = run.checkpointsPassed();
+        for (int i = 0; i < total; i++) {
+            ticks.append(i < passed ? ChatColor.GREEN + "✔"
+                : (i == passed ? ChatColor.YELLOW + "▸" : ChatColor.DARK_GRAY + "○"));
+        }
+        long live = run.elapsedAt(System.currentTimeMillis());
+        return ChatColor.YELLOW + run.racerName() + ChatColor.GRAY + " " + ticks
+            + " " + ChatColor.WHITE + TimeFormat.format(live);
+    }
+
+    private String deltaLine(long deltaMillis) {
+        boolean faster = deltaMillis < 0;
+        return messages.text(faster ? "sb_delta_better" : "sb_delta_worse",
+            "{time}", TimeFormat.format(Math.abs(deltaMillis)));
+    }
+
+    private Objective freshObjective(Player player, RaceDefinition race) {
+        var scoreboard = player.getScoreboard();
+        Objective existing = scoreboard.getObjective(OBJECTIVE_NAME);
+        if (existing != null) {
+            existing.unregister();
+        }
+        Objective objective = scoreboard.registerNewObjective(OBJECTIVE_NAME, "dummy",
+            messages.format("sb_title", "{race}", race.name()));
+        objective.setDisplaySlot(DisplaySlot.SIDEBAR);
+        return objective;
+    }
+
+    public void clear(Player player) {
+        if (player != null && player.isOnline()) {
+            var scoreboard = player.getScoreboard();
+            Objective existing = scoreboard.getObjective(OBJECTIVE_NAME);
+            if (existing != null) {
+                existing.unregister();
+            }
+        }
+    }
+
+    private boolean online(Player player) {
+        return player != null && player.isOnline();
+    }
+
+    private void set(Objective objective, String entry, int score) {
+        if (entry.isEmpty()) {
+            entry = ChatColor.RESET + " ";
+        }
+        if (entry.length() > 40) {
+            entry = entry.substring(0, 40);
+        }
+        objective.getScore(entry).setScore(score);
+    }
+
+    private String line(String key, String... placeholders) {
+        return ChatColor.translateAlternateColorCodes('&', messages.text(key, placeholders));
+    }
+}

@@ -1,0 +1,44 @@
+package com.rally.plugin.command;
+
+import com.rally.plugin.ui.render.SetupRenderer;
+import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.RaceManager;
+import com.rally.plugin.ui.RaceUiService;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import org.bukkit.command.CommandSender;
+import org.bukkit.entity.Player;
+
+/** {@code /rally create <name>} — creates the race and opens setup. */
+@Singleton
+public final class CreateRaceSubCommand extends RallySubCommand {
+
+    private final RaceManager races;
+    private final RaceUiService ui;
+    private final Messages messages;
+
+    @Inject
+    public CreateRaceSubCommand(RaceManager races, RaceUiService ui, Messages messages) {
+        super("create");
+        this.races = races;
+        this.ui = ui;
+        this.messages = messages;
+    }
+
+    @Override
+    public boolean execute(Player player, CommandSender sender, String[] args) {
+        if (args.length < 2) {
+            sender.sendMessage(messages.format("usage_create"));
+            return true;
+        }
+        String name = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
+        String id = RaceManager.normalize(name);
+        if (races.create(name)) {
+            sender.sendMessage(messages.format("race_created", "{race}", name));
+            ui.open(player, SetupRenderer.INVENTORY_ID, id, 0);
+        } else {
+            sender.sendMessage(messages.format("race_exists", "{race}", name));
+        }
+        return true;
+    }
+}

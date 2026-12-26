@@ -1,0 +1,214 @@
+[
+  {
+    "id": "rally_marker_start",
+    "referenceId": "rally:marker/start",
+    "material": "LIME_WOOL",
+    "name": "&aStart Line Marker",
+    "lore": [
+      "&7Place blocks of this type to build",
+      "&7the start line of the race.",
+      "&eCrossing this line starts the stopwatch."
+    ],
+    "additionalInfo": {"editorAction": "give_marker", "markerKind": "START", "markerIndex": 0}
+  },
+  {
+    "id": "rally_marker_finish",
+    "referenceId": "rally:marker/finish",
+    "material": "RED_WOOL",
+    "name": "&cFinish Line Marker",
+    "lore": [
+      "&7Place blocks of this type to build",
+      "&7the finish line of the race.",
+      "&eCrossing this line stops the stopwatch."
+    ],
+    "additionalInfo": {"editorAction": "give_marker", "markerKind": "FINISH", "markerIndex": 0}
+  },
+  {
+    "id": "rally_marker_checkpoint",
+    "referenceId": "rally:marker/checkpoint",
+    "material": "LIGHT_BLUE_WOOL",
+    "name": "&bCheckpoint",
+    "lore": [
+      "&7Template for checkpoint markers.",
+      "&7The Race Misc inventory hands out",
+      "&7'Checkpoint N' copies per index.",
+      "&eCheckpoints must be passed in order."
+    ],
+    "additionalInfo": {"editorAction": "give_marker", "markerKind": "CHECKPOINT", "markerIndex": 0}
+  },
+  {
+    "id": "rally_ui_rename",
+    "referenceId": "rally:ui/rename",
+    "material": "NAME_TAG",
+    "name": "&eRename Race",
+    "lore": ["&7Click, then type the new name in chat."],
+    "additionalInfo": {"editorAction": "prompt_rename"}
+  },
+  {
+    "id": "rally_ui_checkpoints",
+    "referenceId": "rally:ui/checkpoints",
+    "material": "CLOCK",
+    "name": "&bCheckpoints",
+    "lore": ["&7Set how many ordered checkpoints", "&7the race has."],
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_checkpoint_adjust"}
+  },
+  {
+    "id": "rally_ui_racers",
+    "referenceId": "rally:ui/racers",
+    "material": "NETHER_STAR",
+    "name": "&dRacers",
+    "lore": ["&7Add or remove racers from", "&7the online player list."],
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_racers"}
+  },
+  {
+    "id": "rally_ui_racers_list",
+    "referenceId": "rally:ui/racers_list",
+    "material": "BOOK",
+    "name": "&fRacers List",
+    "lore": ["&7Shows who is added to the race."],
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_racers_added"}
+  },
+  {
+    "id": "rally_ui_capture",
+    "referenceId": "rally:ui/capture",
+    "material": "FEATHER",
+    "name": "&bCapture Area (Y)",
+    "lore": ["&70 = step on the marker block.", "&7Above 0 = also capture passes",
+      "&7up to N blocks above/below the", "&7marker (jumping, water, bridges)."],
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_capture_adjust"}
+  },
+  {
+    "id": "rally_ui_clear_racers",
+    "referenceId": "rally:ui/clear_racers",
+    "material": "LAVA_BUCKET",
+    "name": "&cRemove All Racers",
+    "lore": ["&7Removes every racer added", "&7to this race."],
+    "additionalInfo": {"editorAction": "clear_racers"}
+  },
+  {
+    "id": "rally_ui_misc",
+    "referenceId": "rally:ui/misc",
+    "material": "CHEST",
+    "name": "&6Race Misc",
+    "lore": ["&7Technical blocks: start line, finish", "&7line and checkpoint markers."],
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_misc"}
+  },
+  {
+    "id": "rally_ui_stage",
+    "referenceId": "rally:ui/stage",
+    "material": "LIME_DYE",
+    "name": "&aStage",
+    "lore": ["&7Switch the race stage:", "&7Setup / Ready / Running / Ended."],
+    "additionalInfo": {"editorAction": "stage_switch"}
+  },
+  {
+    "id": "rally_ui_block_start",
+    "referenceId": "rally:ui/block_start",
+    "material": "COMPASS",
+    "name": "&eStart block type",
+    "lore": ["&7Pick the block used for the", "&7start line of this race."],
+    "additionalInfo": {"editorAction": "open_blocks", "blockKind": "START"}
+  },
+  {
+    "id": "rally_ui_block_finish",
+    "referenceId": "rally:ui/block_finish",
+    "material": "TARGET",
+    "name": "&eFinish block type",
+    "lore": ["&7Pick the block used for the", "&7finish line of this race."],
+    "additionalInfo": {"editorAction": "open_blocks", "blockKind": "FINISH"}
+  },
+  {
+    "id": "rally_ui_block_checkpoint",
+    "referenceId": "rally:ui/block_checkpoint",
+    "material": "LANTERN",
+    "name": "&eCheckpoint block type",
+    "lore": ["&7Pick the block used for all", "&7checkpoints of this race."],
+    "additionalInfo": {"editorAction": "open_blocks", "blockKind": "CHECKPOINT"}
+  },
+  {
+    "id": "rally_ui_stats_info",
+    "referenceId": "rally:ui/stats_info",
+    "material": "PAPER",
+    "name": "&6Race Stats",
+    "additionalInfo": {"editorAction": "noop"}
+  },
+  {
+    "id": "rally_ui_leaderboard",
+    "referenceId": "rally:ui/leaderboard",
+    "material": "GOLD_INGOT",
+    "name": "&6Leaderboard",
+    "lore": ["&7Click to enable or disable the", "&7leaderboard of the race."],
+    "additionalInfo": {"editorAction": "toggle_leaderboard"}
+  },
+  {
+    "id": "rally_ui_back",
+    "referenceId": "rally:ui/back",
+    "material": "ARROW",
+    "name": "&cBack",
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_setup"}
+  },
+  {
+    "id": "rally_ui_close",
+    "referenceId": "rally:ui/close",
+    "material": "BARRIER",
+    "name": "&cClose",
+    "additionalInfo": {"editorAction": "close"}
+  },
+  {
+    "id": "rally_ui_num_minus_10",
+    "referenceId": "rally:ui/num_minus_10",
+    "material": "RED_WOOL",
+    "name": "&c-10",
+    "additionalInfo": {"editorAction": "num_minus_10"}
+  },
+  {
+    "id": "rally_ui_num_minus_1",
+    "referenceId": "rally:ui/num_minus_1",
+    "material": "RED_WOOL",
+    "name": "&c-1",
+    "additionalInfo": {"editorAction": "num_minus_1"}
+  },
+  {
+    "id": "rally_ui_num_current",
+    "referenceId": "rally:ui/num_current",
+    "material": "PAPER",
+    "name": "&eCurrent",
+    "additionalInfo": {"editorAction": "noop"}
+  },
+  {
+    "id": "rally_ui_num_plus_1",
+    "referenceId": "rally:ui/num_plus_1",
+    "material": "LIME_WOOL",
+    "name": "&a+1",
+    "additionalInfo": {"editorAction": "num_plus_1"}
+  },
+  {
+    "id": "rally_ui_num_plus_10",
+    "referenceId": "rally:ui/num_plus_10",
+    "material": "LIME_WOOL",
+    "name": "&a+10",
+    "additionalInfo": {"editorAction": "num_plus_10"}
+  },
+  {
+    "id": "rally_ui_page_prev",
+    "referenceId": "rally:ui/page_prev",
+    "material": "SPECTRAL_ARROW",
+    "name": "&ePrevious page",
+    "additionalInfo": {"editorAction": "page_prev"}
+  },
+  {
+    "id": "rally_ui_page_next",
+    "referenceId": "rally:ui/page_next",
+    "material": "SPECTRAL_ARROW",
+    "name": "&eNext page",
+    "additionalInfo": {"editorAction": "page_next"}
+  },
+  {
+    "id": "rally_ui_racers_cancel",
+    "referenceId": "rally:ui/racers_cancel",
+    "material": "ARROW",
+    "name": "&cBack",
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_setup"}
+  }
+]
+

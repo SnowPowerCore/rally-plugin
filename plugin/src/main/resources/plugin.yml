@@ -1,0 +1,15 @@
+name: Rally
+main: com.rally.plugin.RallyPlugin
+version: 0.1.0
+api-version: "26.3"
+author: rally
+description: Rally racing — start/finish lines, stopwatch, checkpoints, leaderboard.
+commands:
+  rally:
+    description: Manage rally races
+    usage: /rally <create|delete|edit|info|list|stage|vehicle|leaderboard|stats|reset|reload>
+    permission: rally.admin
+permissions:
+  rally.admin:
+    description: Manage races, markers and leaderboards
+    default: op

@@ -1,0 +1,15 @@
+[
+  {
+    "id": "rally_editor",
+    "type": "CHEST",
+    "size": 27,
+    "name": "&bRace Editor: {race}",
+    "items": [
+      {"slot": 10, "referenceId": "rally:marker/start"},
+      {"slot": 12, "referenceId": "rally:marker/finish"},
+      {"slot": 14, "referenceId": "rally:marker/checkpoint"},
+      {"slot": 16, "referenceId": "rally:ui/leaderboard"},
+      {"slot": 26, "referenceId": "rally:ui/back"}
+    ]
+  }
+]

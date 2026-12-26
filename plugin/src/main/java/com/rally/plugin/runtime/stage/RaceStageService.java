@@ -1,0 +1,144 @@
+package com.rally.plugin.runtime.stage;
+
+import com.rally.core.model.RaceDefinition;
+import com.rally.core.model.RaceStage;
+import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.RaceManager;
+import com.rally.plugin.runtime.display.RaceScoreboardService;
+import com.rally.plugin.runtime.display.StartCountdownService;
+import com.rally.plugin.runtime.run.RaceRunService;
+import jakarta.inject.Inject;
+import jakarta.inject.Singleton;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+
+/**
+ * Explicit stage switch with compensations:
+ * - SETUP → READY validates configuration (start + finish lines, racers).
+ * - READY → RUNNING resets run state and boards, then accepts crossings.
+ * - RUNNING → READY (stop) cancels active runs and clears boards.
+ * - On plugin disable/re-enable, races stuck in RUNNING are reverted to
+ *   READY and their runs are persisted so a restart never loses state.
+ */
+@Singleton
+public final class RaceStageService {
+
+    private final RaceManager races;
+    private final RaceRunService runs;
+    private final RaceScoreboardService scoreboards;
+    private final StartCountdownService countdown;
+    private final Messages messages;
+
+    @Inject
+    public RaceStageService(RaceManager races,
+                            RaceRunService runs,
+                            RaceScoreboardService scoreboards,
+                            StartCountdownService countdown,
+                            Messages messages) {
+        this.races = races;
+        this.runs = runs;
+        this.scoreboards = scoreboards;
+        this.countdown = countdown;
+        this.messages = messages;
+    }
+
+    /** Validation errors for leaving SETUP; null when ready. */
+    public String validateForReady(RaceDefinition race) {
+        if (!race.hasStartAndFinish()) {
+            return messages.text("stage_error_missing_lines");
+        }
+        if (race.racers().isEmpty()) {
+            return messages.text("stage_error_no_racers");
+        }
+        return null;
+    }
+
+    public boolean toReady(Player actor, String raceId) {
+        RaceDefinition race = races.get(raceId).orElse(null);
+        if (race == null) {
+            return false;
+        }
+        if (race.stage() != RaceStage.SETUP && race.stage() != RaceStage.RUNNING) {
+            return false;
+        }
+        if (race.stage() == RaceStage.SETUP) {
+            String error = validateForReady(race);
+            if (error != null) {
+                if (actor != null) {
+                    actor.sendMessage(messages.format("stage_not_ready", "{reason}", error));
+                }
+                return false;
+            }
+        }
+        // Compensation: leaving RUNNING cancels every active run and clears boards.
+        compensateStop(race);
+        race.setStage(RaceStage.READY);
+        races.save(race);
+        broadcastStage(race, "stage_ready");
+        return true;
+    }
+
+    public boolean toRunning(Player actor, String raceId) {
+        RaceDefinition race = races.get(raceId).orElse(null);
+        if (race == null || race.stage() != RaceStage.READY) {
+            if (actor != null && race != null) {
+                actor.sendMessage(messages.format("stage_wrong_state",
+                    "{race}", race.name(), "{stage}", race.stage().name()));
+            }
+            return false;
+        }
+        race.setStage(RaceStage.RUNNING);
+        races.save(race);
+        broadcastStage(race, "stage_running");
+        countdown.startCountdown(race);
+        return true;
+    }
+
+    /** Stop back to READY (from RUNNING) — the stop compensation. */
+    public boolean stop(Player actor, String raceId) {
+        RaceDefinition race = races.get(raceId).orElse(null);
+        if (race == null || race.stage() != RaceStage.RUNNING) {
+            return false;
+        }
+        compensateStop(race);
+        race.setStage(RaceStage.READY);
+        races.save(race);
+        broadcastStage(race, "stage_stopped");
+        return true;
+    }
+
+    public boolean toSetup(Player actor, String raceId) {
+        RaceDefinition race = races.get(raceId).orElse(null);
+        if (race == null) {
+            return false;
+        }
+        compensateStop(race);
+        race.setStage(RaceStage.SETUP);
+        races.save(race);
+        if (actor != null) {
+            actor.sendMessage(messages.format("stage_setup", "{race}", race.name()));
+        }
+        return true;
+    }
+
+    /** Compensation applied at every transition out of RUNNING. */
+    private void compensateStop(RaceDefinition race) {
+        countdown.cancelCountdown(race.id());
+        for (var run : runs.activeRuns(race.id())) {
+            Player player = Bukkit.getPlayer(run.racerId());
+            if (player != null) {
+                scoreboards.clear(player);
+            }
+        }
+        // Spectator overview boards disappear with the race leaving RUNNING.
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            scoreboards.clear(online);
+        }
+        runs.clearRace(race.id());
+        runs.flushRaceAsync(race.id());
+    }
+
+    private void broadcastStage(RaceDefinition race, String key) {
+        Bukkit.broadcast(messages.format(key, "{race}", race.name()));
+    }
+}

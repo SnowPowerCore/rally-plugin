@@ -1,0 +1,53 @@
+[
+  {
+    "id": "rally_marker_start",
+    "referenceId": "rally:marker/start",
+    "material": "LIME_WOOL",
+    "name": "&aStart Line Marker",
+    "lore": [
+      "&7Place blocks of this type to build",
+      "&7the start line of the edited race.",
+      "&eCrossing this line starts the stopwatch."
+    ],
+    "additionalInfo": {"editorAction": "give_marker", "markerKind": "START", "markerIndex": 0}
+  },
+  {
+    "id": "rally_marker_finish",
+    "referenceId": "rally:marker/finish",
+    "material": "RED_WOOL",
+    "name": "&cFinish Line Marker",
+    "lore": [
+      "&7Place blocks of this type to build",
+      "&7the finish line of the edited race.",
+      "&eCrossing this line stops the stopwatch."
+    ],
+    "additionalInfo": {"editorAction": "give_marker", "markerKind": "FINISH", "markerIndex": 0}
+  },
+  {
+    "id": "rally_marker_checkpoint",
+    "referenceId": "rally:marker/checkpoint",
+    "material": "LIGHT_BLUE_WOOL",
+    "name": "&bCheckpoint Marker",
+    "lore": [
+      "&7Place blocks of this type to add a",
+      "&7checkpoint to the edited race.",
+      "&eCheckpoints must be passed in order."
+    ],
+    "additionalInfo": {"editorAction": "give_marker", "markerKind": "CHECKPOINT", "markerIndex": 0}
+  },
+  {
+    "id": "rally_ui_leaderboard",
+    "referenceId": "rally:ui/leaderboard",
+    "material": "GOLD_INGOT",
+    "name": "&6Toggle Leaderboard",
+    "lore": ["&7Click to enable or disable the", "&7leaderboard of the edited race."],
+    "additionalInfo": {"editorAction": "toggle_leaderboard"}
+  },
+  {
+    "id": "rally_ui_back",
+    "referenceId": "rally:ui/back",
+    "material": "ARROW",
+    "name": "&cClose",
+    "additionalInfo": {"editorAction": "close"}
+  }
+]

@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "gradle-best-practices": {
+      "commit": "02d98d4ed55c422fd718aa909aa0c2fab3519c83",
+      "computedHash": "4d7858023d2adf43a1fb2f0c818447df2c37a2a9bbef64d3d84db117cb702e80",
+      "skillPath": "skills/gradle-best-practices/SKILL.md",
+      "source": "gradle/gradle-skills",
+      "sourceType": "github"
+    },
+    "java-junit": {
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "53d2be39e3fe25b0d3b5f2aa5fee78689b8e1c63d31bb96150190d31429b60fd",
+      "skillPath": "skills/java-junit/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    },
+    "minecraft-plugin-development": {
+      "commit": "72b50b3a8e3730d0d4f715cb8202740894414f74",
+      "computedHash": "d714cfbbe5235e593badba4e42bf762fdd71fd3c2fd1e7759eae4a6bb2648cad",
+      "skillPath": "skills/minecraft-plugin-development/SKILL.md",
+      "source": "github/awesome-copilot",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
