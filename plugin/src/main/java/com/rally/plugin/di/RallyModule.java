@@ -16,6 +16,8 @@ import com.rally.plugin.listener.RaceCrossingListener;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.Settings;
+import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
+import com.rally.plugin.runtime.beacon.TestInstanceBeams;
 import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.RaceTimingService;
 import com.rally.plugin.runtime.place.CrossingIndex;
@@ -63,6 +65,8 @@ public final class RallyModule extends AbstractModule {
         bind(RaceUiService.class).in(Singleton.class);
         bind(ChatPromptManager.class).in(Singleton.class);
         bind(RenameRacePrompt.class);
+        bind(TestInstanceBeams.class).in(Singleton.class);
+        bind(CheckpointBeaconService.class).in(Singleton.class);
 
         bind(RaceCrossingListener.class);
         bind(MarkerBlockListener.class);
@@ -83,6 +87,7 @@ public final class RallyModule extends AbstractModule {
         renderers.addBinding().to(com.rally.plugin.ui.render.StatsRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.BlocksRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.MiscRenderer.class);
+        renderers.addBinding().to(com.rally.plugin.ui.render.BeaconColorRenderer.class);
     }
 
     @Provides

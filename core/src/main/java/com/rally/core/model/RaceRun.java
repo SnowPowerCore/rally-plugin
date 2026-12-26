@@ -18,11 +18,18 @@ public final class RaceRun {
     private long finishEpochMillis = -1L;
     /** Epoch millis at which each checkpoint (by order index) was passed. */
     private final List<Long> checkpointEpochMillis = new ArrayList<>();
+    /** Penalty added to the finish time (jumped the start line pre-GO). */
+    private final long penaltyMillis;
 
     public RaceRun(UUID racerId, String racerName, long startEpochMillis) {
+        this(racerId, racerName, startEpochMillis, 0L);
+    }
+
+    public RaceRun(UUID racerId, String racerName, long startEpochMillis, long penaltyMillis) {
         this.racerId = racerId;
         this.racerName = racerName;
         this.startEpochMillis = startEpochMillis;
+        this.penaltyMillis = Math.max(0L, penaltyMillis);
     }
 
     public UUID racerId() {
@@ -35,6 +42,10 @@ public final class RaceRun {
 
     public long startEpochMillis() {
         return startEpochMillis;
+    }
+
+    public long penaltyMillis() {
+        return penaltyMillis;
     }
 
     public long finishEpochMillis() {
@@ -67,6 +78,6 @@ public final class RaceRun {
     }
 
     public long finishTimeMillis() {
-        return isFinished() ? finishEpochMillis - startEpochMillis : -1L;
+        return isFinished() ? finishEpochMillis - startEpochMillis + penaltyMillis : -1L;
     }
 }

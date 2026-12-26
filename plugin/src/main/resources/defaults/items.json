@@ -94,6 +94,51 @@
     "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_misc"}
   },
   {
+    "id": "rally_ui_beacon_color",
+    "referenceId": "rally:ui/beacon_color",
+    "material": "BEACON",
+    "name": "&bBeacon Light",
+    "lore": [
+      "&7Pick the beam color that marks the",
+      "&7checkpoint (and finish) a racer has",
+      "&7to reach next.",
+      "&eExactly one marker is lit per racer."
+    ],
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_beacon_color"}
+  },
+  {
+    "id": "rally_ui_beacon_off",
+    "referenceId": "rally:ui/beacon_color_off",
+    "material": "STRUCTURE_VOID",
+    "name": "&8Beacon off",
+    "lore": ["&7No beacon beams are shown", "&7for this race. (default)"],
+    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "OFF"}
+  },
+  {
+    "id": "rally_ui_beacon_gray",
+    "referenceId": "rally:ui/beacon_color_gray",
+    "material": "GRAY_DYE",
+    "name": "&fGray beacon",
+    "lore": ["&7Beam color #808080 — the vanilla", "&7'running test' beam."],
+    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "GRAY"}
+  },
+  {
+    "id": "rally_ui_beacon_green",
+    "referenceId": "rally:ui/beacon_color_green",
+    "material": "LIME_DYE",
+    "name": "&aGreen beacon",
+    "lore": ["&7Beam color #00ff00 — the vanilla", "&7'finished test' beam."],
+    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "GREEN"}
+  },
+  {
+    "id": "rally_ui_beacon_red",
+    "referenceId": "rally:ui/beacon_color_red",
+    "material": "RED_DYE",
+    "name": "&cRed beacon",
+    "lore": ["&7Beam color #ff0000 — the vanilla", "&7'failed test' beam."],
+    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "RED"}
+  },
+  {
     "id": "rally_ui_stage",
     "referenceId": "rally:ui/stage",
     "material": "LIME_DYE",

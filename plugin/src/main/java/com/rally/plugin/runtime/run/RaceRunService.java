@@ -6,7 +6,9 @@ import com.rally.core.model.RaceRun;
 import com.rally.core.model.RunResult;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
+import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
 import com.rally.plugin.runtime.display.RaceScoreboardService;
+import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.place.MarkerCodec;
 import com.rally.infrastructure.storage.ActiveRunsRepository;
 import com.rally.infrastructure.storage.ResultsRepository;
@@ -17,8 +19,10 @@ import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -35,9 +39,18 @@ public final class RaceRunService {
     private final Messages messages;
     private final org.bukkit.plugin.java.JavaPlugin plugin;
     private final RaceScoreboardService scoreboards;
+    private final CheckpointBeaconService beacons;
+    private final StartCountdownService countdown;
     private final Map<String, Map<UUID, RaceRun>> runsByRace = new LinkedHashMap<>();
     /** Last pass of each checkpoint index per race, for delta comparisons. */
     private final Map<String, Map<Integer, LastPass>> lastCheckpointPass = new LinkedHashMap<>();
+    /**
+     * Racers who jumped the start in the current start→stop cycle. The
+     * penalty applies to every run they make until the cycle's state resets
+     * (stage stop/setup/reset/race deletion) — see {@link #clearRace} and
+     * {@link #racesChanged}.
+     */
+    private final Map<String, Set<UUID>> jumpedStartByRace = new LinkedHashMap<>();
 
     private record LastPass(UUID racerId, long offsetMillis) {
     }
@@ -48,13 +61,17 @@ public final class RaceRunService {
                           ResultsRepository results,
                           Messages messages,
                           org.bukkit.plugin.java.JavaPlugin plugin,
-                          RaceScoreboardService scoreboards) {
+                          RaceScoreboardService scoreboards,
+                          CheckpointBeaconService beacons,
+                          StartCountdownService countdown) {
         this.races = races;
         this.activeRuns = activeRuns;
         this.results = results;
         this.messages = messages;
         this.plugin = plugin;
         this.scoreboards = scoreboards;
+        this.beacons = beacons;
+        this.countdown = countdown;
     }
 
     public void loadPersisted() {
@@ -103,9 +120,24 @@ public final class RaceRunService {
         if (run != null && !run.isFinished()) {
             return; // already running — re-crossing the start line is ignored
         }
-        RaceRun started = new RaceRun(racerId, racerName, now);
+        // Crossing the start line before "GO!" starts the run with a penalty
+        // that sticks to all of the racer's runs in this start→stop cycle
+        // (movement is never blocked).
+        boolean jumped = jumpedStartByRace.getOrDefault(race.id(), Set.of()).contains(racerId);
+        boolean penalized = jumped || countdown.isCountingDown(race.id());
+        if (penalized) {
+            jumpedStartByRace.computeIfAbsent(race.id(), k -> new LinkedHashSet<>()).add(racerId);
+        }
+        if (!jumped) {
+            countdown.markStarted(race.id(), racerId);
+        }
+        RaceRun started = new RaceRun(racerId, racerName, now,
+            penalized ? StartCountdownService.PENALTY_MILLIS : 0L);
         runsByRace.computeIfAbsent(race.id(), k -> new LinkedHashMap<>()).put(racerId, started);
-        broadcast(race, "run_started", "{player}", racerName);
+        beacons.onRunStarted(race, racerId);
+        broadcast(race, penalized ? "run_started_penalized" : "run_started",
+            "{player}", racerName,
+            "{penalty}", TimeFormat.format(StartCountdownService.PENALTY_MILLIS));
     }
 
     private void handleCheckpoint(RaceDefinition race, UUID racerId, String racerName,
@@ -118,6 +150,7 @@ public final class RaceRunService {
             return; // wrong order — silently ignored on the hot path
         }
         run.passCheckpoint(now);
+        beacons.onCheckpointPassed(race, racerId, marker.index());
         int total = race.checkpointCount();
         if (total > 0) {
             broadcast(race, "checkpoint_passed",
@@ -146,6 +179,7 @@ public final class RaceRunService {
             new RunResult(run.racerId(), racerName, run.startEpochMillis(), now, time,
                 run.checkpointsPassed(), List.copyOf(run.checkpointEpochMillis()))));
         runsByRace.get(race.id()).remove(run.racerId());
+        beacons.onRunFinished(race, run.racerId());
         broadcast(race, "run_finished",
             "{player}", racerName,
             "{time}", TimeFormat.format(time));
@@ -167,6 +201,7 @@ public final class RaceRunService {
         if (byRacer != null) {
             byRacer.remove(racerId);
         }
+        beacons.clear(raceId, racerId);
     }
 
     /** Snapshot of one race's runs, safe to serialize from an async task. */
@@ -199,6 +234,18 @@ public final class RaceRunService {
     public void clearRace(String raceId) {
         runsByRace.remove(raceId);
         lastCheckpointPass.remove(raceId);
+        jumpedStartByRace.remove(raceId);
+        beacons.clearRace(raceId);
+    }
+
+    /**
+     * Race definitions changed (race deleted): drop all per-race state of
+     * races that no longer exist, including active runs and jump penalties.
+     */
+    public void racesChanged(Map<String, RaceDefinition> all) {
+        runsByRace.keySet().retainAll(all.keySet());
+        lastCheckpointPass.keySet().retainAll(all.keySet());
+        jumpedStartByRace.keySet().retainAll(all.keySet());
     }
 
     /**

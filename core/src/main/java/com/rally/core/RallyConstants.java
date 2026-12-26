@@ -33,6 +33,8 @@ public final class RallyConstants {
     public static final String ITEM_REFERENCE_PDC_KEY = "item_reference";
     public static final String BLOCK_KIND_PDC_KEY = "block_kind";
     public static final String BLOCK_MATERIAL_PDC_KEY = "block_material";
+    /** Item PDC key for the beacon color a picker entry applies. */
+    public static final String BEACON_COLOR_PDC_KEY = "beacon_color";
     /** Item PDC key for generic editor navigation: target layout id. */
     public static final String EDITOR_LAYOUT_PDC_KEY = "editor_layout";
 

@@ -13,8 +13,11 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Race Misc content: start/finish handout items rebuilt from the race's
- * configured block material, plus a 'Checkpoint N' row per configured index.
+ * Race Misc content, grouped like the race flow: start pair shifted left
+ * (handout + block picker), checkpoint block picker centered, finish pair
+ * shifted right (handout + block picker), then one 'Checkpoint N' handout
+ * per configured index starting at the second row, filling every row except
+ * the footer.
  */
 @Singleton
 public final class MiscRenderer implements InventoryRenderer {
@@ -37,14 +40,17 @@ public final class MiscRenderer implements InventoryRenderer {
 
     @Override
     public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
-        // Row 1: each marker paired with its block-type picker, groups separated.
+        // Row 0: start pair on the left (handout 1, picker 2 from JSON),
+        // checkpoint picker centered (4), finish pair on the right
+        // (handout 6, picker 7 from JSON).
         ui.buildMarkerItem(race, MarkerKind.START, 0)
             .ifPresent(stack -> inventory.setItem(1, stack));
         ui.buildMarkerItem(race, MarkerKind.FINISH, 0)
-            .ifPresent(stack -> inventory.setItem(4, stack));
+            .ifPresent(stack -> inventory.setItem(6, stack));
 
-        // Rows 2+: one 'Checkpoint N' item per configured index.
-        int baseSlot = 10;
+        // Row 1 down to the row before the footer: one 'Checkpoint N'
+        // handout per configured index, starting at the row's first slot.
+        int baseSlot = 9;
         int limit = inventory.getSize() - 9;
         for (int index = 0; index < race.checkpointCount(); index++) {
             final int slot = baseSlot + index;

@@ -4,6 +4,7 @@ import com.rally.core.model.RaceDefinition;
 import com.rally.core.model.RaceStage;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
+import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
 import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.run.RaceRunService;
@@ -28,18 +29,21 @@ public final class RaceStageService {
     private final RaceScoreboardService scoreboards;
     private final StartCountdownService countdown;
     private final Messages messages;
+    private final CheckpointBeaconService beacons;
 
     @Inject
     public RaceStageService(RaceManager races,
                             RaceRunService runs,
                             RaceScoreboardService scoreboards,
                             StartCountdownService countdown,
-                            Messages messages) {
+                            Messages messages,
+                            CheckpointBeaconService beacons) {
         this.races = races;
         this.runs = runs;
         this.scoreboards = scoreboards;
         this.countdown = countdown;
         this.messages = messages;
+        this.beacons = beacons;
     }
 
     /** Validation errors for leaving SETUP; null when ready. */
@@ -91,6 +95,10 @@ public final class RaceStageService {
         races.save(race);
         broadcastStage(race, "stage_running");
         countdown.startCountdown(race);
+        // Runs restored after a restart have no lights yet (memory-only state).
+        for (var run : runs.activeRuns(race.id())) {
+            beacons.resumeLighting(race, run.racerId(), run.checkpointsPassed());
+        }
         return true;
     }
 

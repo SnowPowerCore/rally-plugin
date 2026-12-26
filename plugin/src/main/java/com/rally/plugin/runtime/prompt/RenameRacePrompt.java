@@ -29,4 +29,9 @@ public final class RenameRacePrompt implements ChatPrompt {
         }
         return "rally_setup";
     }
+
+    @Override
+    public String reopenInventoryId() {
+        return "rally_setup";
+    }
 }

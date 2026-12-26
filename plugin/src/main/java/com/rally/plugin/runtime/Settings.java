@@ -36,6 +36,16 @@ public final class Settings {
         return clamp(root.has("activeRunsFlushSeconds") ? root.get("activeRunsFlushSeconds").getAsInt() : 30, 5, 600);
     }
 
+    /** Rate at which lit checkpoint beams are re-sent (client chunk reloads drop them). */
+    public int beaconRefreshPeriodTicks() {
+        return clamp(root.has("beaconRefreshPeriodTicks") ? root.get("beaconRefreshPeriodTicks").getAsInt() : 20, 4, 200);
+    }
+
+    /** How long a chat prompt listens before it auto-cancels (omega pattern). */
+    public int promptTimeoutTicks() {
+        return clamp(root.has("promptTimeoutTicks") ? root.get("promptTimeoutTicks").getAsInt() : 600, 40, 2400);
+    }
+
     public void reload() {
         this.root = json.loadOrDefault(file, JsonObject.class, JsonObject::new);
     }

@@ -32,6 +32,8 @@ public final class RaceDefinition {
     private final List<RacerEntry> racers = new ArrayList<>();
     /** Configured block material per marker kind (Material enum names). */
     private final Map<String, String> markerMaterials = new LinkedHashMap<>();
+    /** Beam color of the lit checkpoint/finish markers; see {@link BeaconColor}. */
+    private BeaconColor beaconColor = BeaconColor.OFF;
 
     public RaceDefinition(String id, String name) {
         this.id = id;
@@ -89,6 +91,14 @@ public final class RaceDefinition {
         } else {
             markerMaterials.put(kind.name(), materialName.trim().toUpperCase(java.util.Locale.ROOT));
         }
+    }
+
+    public BeaconColor beaconColor() {
+        return beaconColor == null ? BeaconColor.OFF : beaconColor;
+    }
+
+    public void setBeaconColor(BeaconColor beaconColor) {
+        this.beaconColor = beaconColor == null ? BeaconColor.OFF : beaconColor;
     }
 
     public boolean addRacer(RacerEntry racer) {

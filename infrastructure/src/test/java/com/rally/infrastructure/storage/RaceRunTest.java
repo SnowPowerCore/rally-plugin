@@ -40,5 +40,26 @@ class RaceRunTest {
         assertThat(run.checkpointsPassed()).isEqualTo(3);
     }
 
+    @Test
+    void defaultRunHasNoPenalty() {
+        RaceRun run = new RaceRun(UUID_A, "Racer", 1_000_000L);
+        assertThat(run.penaltyMillis()).isZero();
+
+        run.finish(1_050_000L);
+        assertThat(run.finishTimeMillis()).isEqualTo(50_000L);
+    }
+
+    @Test
+    void jumpedStartPenaltyIsAddedToTheFinishTime() {
+        RaceRun run = new RaceRun(UUID_A, "Racer", 1_000_000L, 5_000L);
+        assertThat(run.penaltyMillis()).isEqualTo(5_000L);
+
+        // Live elapsed time stays raw; only the finish time carries the penalty.
+        assertThat(run.elapsedAt(1_030_000L)).isEqualTo(30_000L);
+
+        run.finish(1_050_000L);
+        assertThat(run.finishTimeMillis()).isEqualTo(55_000L);
+    }
+
     private static final java.util.UUID UUID_A = java.util.UUID.nameUUIDFromBytes("a".getBytes());
 }

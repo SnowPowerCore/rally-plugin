@@ -1,20 +1,13 @@
 package com.rally.plugin.runtime.display;
 
 import com.rally.core.model.RaceDefinition;
+import com.rally.core.model.RacerEntry;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.title.Title;
 import org.bukkit.Bukkit;
-import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.event.EventHandler;
-import org.bukkit.event.EventPriority;
-import org.bukkit.event.Listener;
-import org.bukkit.event.entity.EntityDismountEvent;
-import org.bukkit.event.player.PlayerMoveEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.event.vehicle.VehicleMoveEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
@@ -26,33 +19,47 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Functional 10-second start countdown shown as big screen-center titles.
- * While it runs, the race's registered racers cannot move (camera rotation
- * is still fine): position changes are reverted, and vehicles carrying a
- * frozen racer are teleported back. Dismounting is blocked so a frozen
- * mounted racer cannot slip the freeze. Everything releases on "GO".
+ * Racers are never blocked: they may move freely and even cross the start
+ * line early — an early start begins the run with a {@link #PENALTY_MILLIS}
+ * penalty added to the finish time (see {@code RaceRunService#handleStart}).
+ * Countdown tasks are tracked per race and cancelled by stage-change
+ * compensation, so a stopped race never shows a stray "GO!".
  */
 @Singleton
-public final class StartCountdownService implements Listener {
+public final class StartCountdownService {
+
+    /** Penalty for crossing the start line before the countdown ends. */
+    public static final long PENALTY_MILLIS = 5_000L;
 
     private final JavaPlugin plugin;
-    /** Racer ids frozen per race id during its countdown. */
-    private final Map<String, Set<UUID>> frozenByRace = new ConcurrentHashMap<>();
-    /** Reverse lookup for fast event guards. */
-    private final Set<UUID> frozenRacers = ConcurrentHashMap.newKeySet();
+    /** Races currently counting down (early starts are penalized). */
+    private final Set<String> countingDown = ConcurrentHashMap.newKeySet();
+    /** Racers who already jumped the start per race; they stop seeing the countdown. */
+    private final Map<String, Set<UUID>> startedByRace = new ConcurrentHashMap<>();
+    /** Active countdown task per race id, cancelled on GO or compensation. */
+    private final Map<String, BukkitTask> tasksByRace = new ConcurrentHashMap<>();
 
     @Inject
     public StartCountdownService(JavaPlugin plugin) {
         this.plugin = plugin;
     }
 
-    public void startCountdown(RaceDefinition race) {
-        Set<UUID> frozen = ConcurrentHashMap.newKeySet();
-        for (var racer : race.racers()) {
-            frozen.add(racer.playerId());
-        }
-        frozenByRace.put(race.id(), frozen);
-        frozenRacers.addAll(frozen);
+    /** True while the race's start countdown is still running (before "GO!"). */
+    public boolean isCountingDown(String raceId) {
+        return countingDown.contains(raceId);
+    }
 
+    /** A racer crossed the start line early: stop showing them the countdown. */
+    public void markStarted(String raceId, UUID racerId) {
+        Set<UUID> started = startedByRace.get(raceId);
+        if (started != null) {
+            started.add(racerId);
+        }
+    }
+
+    public void startCountdown(RaceDefinition race) {
+        countingDown.add(race.id());
+        startedByRace.put(race.id(), ConcurrentHashMap.newKeySet());
         var taskRef = new Object() {
             BukkitTask task;
         };
@@ -62,83 +69,47 @@ public final class StartCountdownService implements Listener {
             @Override
             public void run() {
                 if (secondsLeft <= 0) {
-                    broadcastTitle(Component.text("GO!"),
+                    broadcastTitle(race, Component.text("GO!"),
                         Component.text(race.name() + " has started!",
                             net.kyori.adventure.text.format.NamedTextColor.GREEN));
-                    release(race.id());
-                    taskRef.task.cancel();
+                    cancelCountdown(race.id());
                     return;
                 }
-                broadcastTitle(Component.text(String.valueOf(secondsLeft)),
+                broadcastTitle(race, Component.text(String.valueOf(secondsLeft)),
                     Component.text("Get ready for " + race.name() + "!"));
                 secondsLeft--;
             }
         }, 0L, 20L);
+        BukkitTask previous = tasksByRace.put(race.id(), taskRef.task);
+        if (previous != null) {
+            previous.cancel();
+        }
     }
 
-    /** Compensation: release the race's racers without waiting for "GO". */
+    /** Compensation: cancel the race's countdown without waiting for "GO". */
     public void cancelCountdown(String raceId) {
-        release(raceId);
-    }
-
-    private void release(String raceId) {
-        Set<UUID> frozen = frozenByRace.remove(raceId);
-        if (frozen != null) {
-            frozenRacers.removeAll(frozen);
+        countingDown.remove(raceId);
+        startedByRace.remove(raceId);
+        BukkitTask task = tasksByRace.remove(raceId);
+        if (task != null) {
+            task.cancel();
         }
     }
 
-    /** Movement freeze: revert any position change, keep camera rotation. */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onMove(PlayerMoveEvent event) {
-        if (frozenRacers.isEmpty() || !frozenRacers.contains(event.getPlayer().getUniqueId())) {
-            return;
-        }
-        Location from = event.getFrom();
-        Location to = event.getTo();
-        if (to == null
-            || (from.getX() == to.getX() && from.getY() == to.getY() && from.getZ() == to.getZ())) {
-            return;
-        }
-        event.setCancelled(true);
-    }
-
-    /** Freeze vehicles carrying a frozen racer by teleporting them back. */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onVehicleMove(VehicleMoveEvent event) {
-        if (frozenRacers.isEmpty()) {
-            return;
-        }
-        boolean carriesFrozen = event.getVehicle().getPassengers().stream()
-            .anyMatch(p -> p instanceof Player player && frozenRacers.contains(player.getUniqueId()));
-        if (!carriesFrozen) {
-            return;
-        }
-        event.getVehicle().teleport(event.getFrom());
-    }
-
-    /** A frozen mounted racer cannot slip the freeze by dismounting. */
-    @EventHandler(priority = EventPriority.HIGH, ignoreCancelled = true)
-    public void onDismount(EntityDismountEvent event) {
-        if (frozenRacers.contains(event.getEntity().getUniqueId())) {
-            event.setCancelled(true);
-        }
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        UUID playerId = event.getPlayer().getUniqueId();
-        if (!frozenRacers.remove(playerId)) {
-            return;
-        }
-        frozenByRace.values().forEach(frozen -> frozen.remove(playerId));
-    }
-
-    private void broadcastTitle(Component main, Component subtitle) {
+    /** Titles reach only the race's registered racers, minus those who
+     * already crossed the start line. */
+    private void broadcastTitle(RaceDefinition race, Component main, Component subtitle) {
+        Set<UUID> started = startedByRace.get(race.id());
         Title title = Title.title(main, subtitle,
             Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(900), Duration.ofMillis(200)));
-        for (Player player : Bukkit.getOnlinePlayers()) {
-            player.showTitle(title);
+        for (RacerEntry racer : race.racers()) {
+            if (started != null && started.contains(racer.playerId())) {
+                continue;
+            }
+            Player player = Bukkit.getPlayer(racer.playerId());
+            if (player != null) {
+                player.showTitle(title);
+            }
         }
     }
 }

@@ -12,8 +12,8 @@ import com.rally.plugin.listener.RaceCrossingListener;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.Settings;
+import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
 import com.rally.plugin.runtime.display.RaceTimingService;
-import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.place.CrossingIndex;
 import com.rally.plugin.runtime.prompt.ChatPromptManager;
 import com.rally.plugin.runtime.run.RaceRunService;
@@ -45,11 +45,11 @@ public final class RallyBootstrap {
     private final MarkerBlockListener markerBlockListener;
     private final EditorInventoryListener editorInventoryListener;
     private final ChatPromptManager chatPromptManager;
-    private final StartCountdownService startCountdown;
     private final ItemRegistry items;
     private final InventoryLoader inventories;
     private final Settings settings;
     private final Messages messages;
+    private final CheckpointBeaconService beacons;
 
     @Inject
     public RallyBootstrap(JavaPlugin plugin,
@@ -62,11 +62,11 @@ public final class RallyBootstrap {
                           MarkerBlockListener markerBlockListener,
                           EditorInventoryListener editorInventoryListener,
                           ChatPromptManager chatPromptManager,
-                          StartCountdownService startCountdown,
                           ItemRegistry items,
                           InventoryLoader inventories,
                           Settings settings,
-                          Messages messages) {
+                          Messages messages,
+                          CheckpointBeaconService beacons) {
         this.plugin = plugin;
         this.rallyCommand = rallyCommand;
         this.races = races;
@@ -77,11 +77,11 @@ public final class RallyBootstrap {
         this.markerBlockListener = markerBlockListener;
         this.editorInventoryListener = editorInventoryListener;
         this.chatPromptManager = chatPromptManager;
-        this.startCountdown = startCountdown;
         this.items = items;
         this.inventories = inventories;
         this.settings = settings;
         this.messages = messages;
+        this.beacons = beacons;
     }
 
     public void onEnable() {
@@ -105,6 +105,12 @@ public final class RallyBootstrap {
         races.addChangeListener(rebuildCrossingIndex);
         rebuildCrossingIndex.run();
 
+        // Beacon lighting follows race definitions: recomputes beam columns
+        // lazily and drops lights of deleted races.
+        races.addChangeListener(() -> beacons.racesChanged(races.all()));
+        // Runs, checkpoint deltas and jump penalties die with their race.
+        races.addChangeListener(() -> runs.racesChanged(races.all()));
+
         PluginCommand command = plugin.getCommand("rally");
         if (command != null) {
             command.setExecutor(rallyCommand);
@@ -115,13 +121,15 @@ public final class RallyBootstrap {
         Bukkit.getPluginManager().registerEvents(markerBlockListener, plugin);
         Bukkit.getPluginManager().registerEvents(editorInventoryListener, plugin);
         Bukkit.getPluginManager().registerEvents(chatPromptManager, plugin);
-        Bukkit.getPluginManager().registerEvents(startCountdown, plugin);
 
         timing.start();
+        beacons.start();
         plugin.getLogger().info("Rally enabled — " + races.all().size() + " race(s) loaded");
     }
 
     public void onDisable() {
+        beacons.stop();
+        beacons.clearAll();
         timing.stop();
         runs.saveAllSync();
     }

@@ -109,6 +109,10 @@ public final class RaceUiService {
                 meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.BLOCK_KIND_PDC_KEY),
                     org.bukkit.persistence.PersistentDataType.STRING, additional.get("blockKind").getAsString());
             }
+            if (additional.has("beaconColor")) {
+                meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.BEACON_COLOR_PDC_KEY),
+                    org.bukkit.persistence.PersistentDataType.STRING, additional.get("beaconColor").getAsString());
+            }
             if (additional.has("markerKind")) {
                 MarkerCodec.stampItem(meta, race.id(),
                     com.rally.core.model.MarkerKind.valueOf(additional.get("markerKind").getAsString()),

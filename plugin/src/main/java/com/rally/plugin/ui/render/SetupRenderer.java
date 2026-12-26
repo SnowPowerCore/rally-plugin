@@ -35,22 +35,27 @@ public final class SetupRenderer implements InventoryRenderer {
     @Override
     public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         ItemStack stage = ui.firstByReference(inventory, "rally:ui/stage");
-        if (stage == null) {
-            return;
+        if (stage != null) {
+            String labelKey = switch (race.stage()) {
+                case SETUP -> "stage_action_ready";
+                case READY -> "stage_action_start";
+                case RUNNING -> "stage_action_stop";
+                case ENDED -> "stage_action_setup";
+            };
+            ui.rename(stage, messages.text(labelKey, "{stage}", race.stage().name()));
+            stage.setType(Material.matchMaterial(switch (race.stage()) {
+                case SETUP -> "LIME_DYE";
+                case READY -> "GREEN_WOOL";
+                case RUNNING -> "RED_WOOL";
+                case ENDED -> "GRAY_DYE";
+            }));
         }
-        String labelKey = switch (race.stage()) {
-            case SETUP -> "stage_action_ready";
-            case READY -> "stage_action_start";
-            case RUNNING -> "stage_action_stop";
-            case ENDED -> "stage_action_setup";
-        };
-        ui.rename(stage, messages.text(labelKey, "{stage}", race.stage().name()));
-        stage.setType(Material.matchMaterial(switch (race.stage()) {
-            case SETUP -> "LIME_DYE";
-            case READY -> "GREEN_WOOL";
-            case RUNNING -> "RED_WOOL";
-            case ENDED -> "GRAY_DYE";
-        }));
+
+        ItemStack beacon = ui.firstByReference(inventory, "rally:ui/beacon_color");
+        if (beacon != null) {
+            ui.rename(beacon, messages.text("beacon_color_label",
+                "{color}", messages.text("beacon_color_" + race.beaconColor().name().toLowerCase(java.util.Locale.ROOT))));
+        }
     }
 }
 

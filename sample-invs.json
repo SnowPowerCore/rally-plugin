@@ -9,6 +9,20 @@
       {"slot": 12, "referenceId": "rally:marker/finish"},
       {"slot": 14, "referenceId": "rally:marker/checkpoint"},
       {"slot": 16, "referenceId": "rally:ui/leaderboard"},
+      {"slot": 18, "referenceId": "rally:ui/beacon_color"},
+      {"slot": 26, "referenceId": "rally:ui/back"}
+    ]
+  },
+  {
+    "id": "rally_beacon_color",
+    "type": "CHEST",
+    "size": 27,
+    "name": "&bBeacon Light: {race}",
+    "items": [
+      {"slot": 10, "referenceId": "rally:ui/beacon_color_off"},
+      {"slot": 12, "referenceId": "rally:ui/beacon_color_gray"},
+      {"slot": 14, "referenceId": "rally:ui/beacon_color_green"},
+      {"slot": 16, "referenceId": "rally:ui/beacon_color_red"},
       {"slot": 26, "referenceId": "rally:ui/back"}
     ]
   }
