@@ -97,6 +97,7 @@
   "sb_stage_line": "&7Stage: &f{stage}",
   "sb_racers_line": "&7Running: &f{running}&7/&f{total}",
   "sb_time_line": "&7Time: &f{time}",
+  "sb_checkpoints_line": "&7Checkpoints: &f{passed}&7/&f{total}",
   "sb_best_overall_line": "&6Best overall: &f{time}",
   "marker_item_lore": "&7Marker of race &f{race}",
   "blocks_entry": "&f{material}",

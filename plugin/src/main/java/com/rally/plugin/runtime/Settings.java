@@ -46,6 +46,11 @@ public final class Settings {
         return clamp(root.has("promptTimeoutTicks") ? root.get("promptTimeoutTicks").getAsInt() : 600, 40, 2400);
     }
 
+    /** Checkpoint tick slots shown on a racer's sidebar line (sliding window). */
+    public int scoreboardTickSlots() {
+        return clamp(root.has("scoreboardTickSlots") ? root.get("scoreboardTickSlots").getAsInt() : 4, 2, 10);
+    }
+
     /** Grace period after the last racer rejoins before a paused race auto-resumes. */
     public int pauseAutoResumeDelayTicks() {
         return clamp(root.has("pauseAutoResumeDelayTicks") ? root.get("pauseAutoResumeDelayTicks").getAsInt() : 60, 20, 400);

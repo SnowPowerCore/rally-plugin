@@ -35,12 +35,14 @@ public final class RaceScoreboardService {
     private static final int MAX_SCORE = 15;
 
     private final Messages messages;
+    private final com.rally.plugin.runtime.Settings settings;
     /** Players moved off the shared main scoreboard onto a per-player board. */
     private final Set<UUID> swapped = new HashSet<>();
 
     @Inject
-    public RaceScoreboardService(Messages messages) {
+    public RaceScoreboardService(Messages messages, com.rally.plugin.runtime.Settings settings) {
         this.messages = messages;
+        this.settings = settings;
     }
 
     /**
@@ -95,8 +97,11 @@ public final class RaceScoreboardService {
                 break;
             }
         }
-        if (ownRun != null && score >= 3) {
+        if (ownRun != null && score >= 4) {
             set(objective, ChatColor.DARK_GRAY + "------------", score--);
+            set(objective, line("sb_checkpoints_line",
+                "{passed}", String.valueOf(ownRun.checkpointsPassed()),
+                "{total}", String.valueOf(race.checkpointCount())), score--);
             long live = ownRun.isFinished() ? ownRun.finishTimeMillis() : ownRun.elapsedAt(System.currentTimeMillis());
             set(objective, line("sb_time_line", "{time}", TimeFormat.format(live)), score--);
             Long best = bestByRacer.get(viewerId);
@@ -122,16 +127,40 @@ public final class RaceScoreboardService {
     }
 
     private String racerLine(RaceDefinition race, RaceRun run) {
-        StringBuilder ticks = new StringBuilder();
         int total = race.checkpointCount();
         int passed = run.checkpointsPassed();
-        for (int i = 0; i < total; i++) {
-            ticks.append(i < passed ? ChatColor.GREEN + "✔"
-                : (i == passed ? ChatColor.YELLOW + "▸" : ChatColor.DARK_GRAY + "○"));
+        int slots = settings.scoreboardTickSlots();
+        StringBuilder ticks = new StringBuilder();
+        if (total <= slots) {
+            appendTicks(ticks, 0, total, passed);
+        } else if (total - passed < slots) {
+            // Tail: shifting is over — the strip freezes on the last slots
+            // and fills up in place, the in-progress arrow-circle pair moving
+            // leftwards through it until every checkpoint is ticked.
+            appendTicks(ticks, Math.max(0, total - slots), total, passed);
+        } else {
+            // Left-anchored sliding window: passed ticks pile up on the left
+            // while the in-progress arrow-circle pair rides the right edge;
+            // when it would fall off, the strip shifts one slot per pass.
+            int windowStart = Math.max(0, Math.min(passed - (slots - 1), total - slots));
+            appendTicks(ticks, windowStart, windowStart + slots, passed);
         }
         long live = run.elapsedAt(System.currentTimeMillis());
         return ChatColor.YELLOW + run.racerName() + ChatColor.GRAY + " " + ticks
             + " " + ChatColor.WHITE + TimeFormat.format(live);
+    }
+
+    private void appendTicks(StringBuilder ticks, int from, int end, int passed) {
+        for (int i = from; i < end; i++) {
+            if (i < passed) {
+                ticks.append(ChatColor.GREEN).append("✔");
+            } else if (i == passed) {
+                // In progress: the arrow points at its circle, never replaces it.
+                ticks.append(ChatColor.YELLOW).append("▸").append(ChatColor.DARK_GRAY).append("○");
+            } else {
+                ticks.append(ChatColor.DARK_GRAY).append("○");
+            }
+        }
     }
 
     private String deltaLine(long deltaMillis) {

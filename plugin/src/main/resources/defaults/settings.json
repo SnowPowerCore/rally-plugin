@@ -3,5 +3,6 @@
   "activeRunsFlushSeconds": 30,
   "beaconRefreshPeriodTicks": 20,
   "promptTimeoutTicks": 600,
-  "pauseAutoResumeDelayTicks": 60
+  "pauseAutoResumeDelayTicks": 60,
+  "scoreboardTickSlots": 4
 }

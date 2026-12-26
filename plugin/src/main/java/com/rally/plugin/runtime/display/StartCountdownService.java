@@ -97,9 +97,12 @@ public final class StartCountdownService {
             @Override
             public void run() {
                 if (secondsLeft <= 0) {
+                    // Capture the skip set before cancelling: cancelCountdown
+                    // clears it, and the false starters must not see "GO!".
+                    Set<UUID> started = startedByRace.get(race.id());
                     Runnable go = onGoByRace.remove(race.id());
                     cancelCountdown(race.id());
-                    broadcastTitle(race, Component.text("GO!"),
+                    broadcastTitle(race, started, Component.text("GO!"),
                         Component.text(race.name() + " has started!",
                             net.kyori.adventure.text.format.NamedTextColor.GREEN));
                     if (go != null) {
@@ -107,7 +110,8 @@ public final class StartCountdownService {
                     }
                     return;
                 }
-                broadcastTitle(race, Component.text(String.valueOf(secondsLeft)), subtitle);
+                broadcastTitle(race, startedByRace.get(race.id()),
+                    Component.text(String.valueOf(secondsLeft)), subtitle);
                 secondsLeft--;
             }
         }, 0L, 20L);
@@ -128,10 +132,10 @@ public final class StartCountdownService {
         }
     }
 
-    /** Titles reach only the race's registered racers, minus those who
-     * already crossed the start line. */
-    private void broadcastTitle(RaceDefinition race, Component main, Component subtitle) {
-        Set<UUID> started = startedByRace.get(race.id());
+    /** Titles reach only the race's registered racers, minus the skip set
+     * (racers who already crossed the start line during a start countdown). */
+    private void broadcastTitle(RaceDefinition race, Set<UUID> started,
+                                Component main, Component subtitle) {
         Title title = Title.title(main, subtitle,
             Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(900), Duration.ofMillis(200)));
         for (RacerEntry racer : race.racers()) {
