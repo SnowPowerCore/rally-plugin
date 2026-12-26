@@ -34,7 +34,7 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 | [MarkerLine.java](../core/src/main/java/com/rally/core/model/MarkerLine.java) · [MarkerKind.java](../core/src/main/java/com/rally/core/model/MarkerKind.java) | same kind+index = one crossing line; checkpoints order-sensitive |
 | [RaceRun.java](../core/src/main/java/com/rally/core/model/RaceRun.java) | epoch-millis timing (restart-safe); ordered `checkpointEpochMillis` list, index = checkpoint index |
 | [RaceStage.java](../core/src/main/java/com/rally/core/model/RaceStage.java) · [RacerEntry.java](../core/src/main/java/com/rally/core/model/RacerEntry.java) | tiny, but the stage enum drives everything downstream |
-| [TimeFormat.java](../core/src/main/java/com/rally/core/TimeFormat.java) | `m:ss.SS` used by chat/scoreboard/stats |
+| [TimeFormat.java](../core/src/main/java/com/rally/core/TimeFormat.java) · [DeltaFormat.java](../core/src/main/java/com/rally/core/DeltaFormat.java) | `m:ss.SS` used by chat/scoreboard/stats; `±x.xxs` signed delta helper |
 
 ## Stop 4 — Infrastructure (~20 min)
 
@@ -80,7 +80,6 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 | [RaceScoreboardService.java](../plugin/src/main/java/com/rally/plugin/runtime/display/RaceScoreboardService.java) | four sections (info / racer one-liners / personal: live+best+delta / best-overall). Check `freshObjective` (unregister-before-register — the crash-loop fix), 40-char score truncation, delta color keys |
 | [RaceTimingService.java](../plugin/src/main/java/com/rally/plugin/runtime/display/RaceTimingService.java) | single loop, RUNNING races only; computes `bestOverall` (gated by leaderboard toggle), `bestByRacer`, viewer delta map; periodic flush piggybacked |
 | [StartCountdownService.java](../plugin/src/main/java/com/rally/plugin/runtime/display/StartCountdownService.java) | functional freeze: per-race frozen sets, move revert (camera allowed), vehicle teleport-back, dismount cancel, quit cleanup, release on GO or stage-change compensation |
-| [DeltaFormat.java](../plugin/src/main/java/com/rally/plugin/runtime/run/DeltaFormat.java) | signed seconds helper |
 
 ## Stop 9 — UI layer (~20 min)
 

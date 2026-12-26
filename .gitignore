@@ -50,6 +50,7 @@ Desktop.ini
 **/plugins/
 **/world/
 
-# Local test server (portable, workspace-scoped)
-run/
+# Local test server (portable, workspace-scoped; anchored so source
+# packages like plugin/.../runtime/run/ are never ignored)
+/run/
 
