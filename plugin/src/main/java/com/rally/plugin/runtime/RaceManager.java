@@ -22,6 +22,8 @@ public final class RaceManager {
     private final Logger logger;
     private final Map<String, RaceDefinition> races = new LinkedHashMap<>();
     private final java.util.List<Runnable> changeListeners = new java.util.ArrayList<>();
+    private final java.util.List<java.util.function.Consumer<RaceDefinition>> deleteListeners =
+        new java.util.ArrayList<>();
 
     @Inject
     public RaceManager(RaceRepository repository, Logger logger) {
@@ -32,6 +34,16 @@ public final class RaceManager {
     /** Fired after any definition mutation (create/delete/rename/save). */
     public void addChangeListener(Runnable listener) {
         changeListeners.add(listener);
+    }
+
+    /**
+     * Fired after a race was deleted, receiving the removed definition. After
+     * the change listeners have dropped their per-race state, this is the only
+     * place that can still compensate state keyed by the definition itself
+     * (its racers' sidebars, its countdown task, its persisted runs).
+     */
+    public void addDeleteListener(java.util.function.Consumer<RaceDefinition> listener) {
+        deleteListeners.add(listener);
     }
 
     private void fireChange() {
@@ -62,12 +74,17 @@ public final class RaceManager {
 
     public boolean delete(String id) {
         String key = normalize(id);
-        boolean removed = races.remove(key) != null;
-        if (removed) {
-            repository.delete(key);
-            fireChange();
+        RaceDefinition race = races.get(key);
+        if (race == null) {
+            return false;
         }
-        return removed;
+        races.remove(key);
+        repository.delete(key);
+        fireChange();
+        for (java.util.function.Consumer<RaceDefinition> listener : deleteListeners) {
+            listener.accept(race);
+        }
+        return true;
     }
 
     public boolean rename(String id, String newName) {

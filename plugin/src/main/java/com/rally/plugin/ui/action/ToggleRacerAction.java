@@ -4,10 +4,13 @@ import com.rally.core.RallyConstants;
 import com.rally.core.model.RacerEntry;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
+import com.rally.plugin.runtime.display.RaceScoreboardService;
+import com.rally.plugin.runtime.run.RaceRunService;
 import com.rally.plugin.ui.RaceUiService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.persistence.PersistentDataType;
 
 import java.util.Optional;
@@ -20,12 +23,17 @@ public final class ToggleRacerAction implements EditorAction {
     private final RaceManager races;
     private final RaceUiService ui;
     private final Messages messages;
+    private final RaceRunService runs;
+    private final RaceScoreboardService scoreboards;
 
     @Inject
-    public ToggleRacerAction(RaceManager races, RaceUiService ui, Messages messages) {
+    public ToggleRacerAction(RaceManager races, RaceUiService ui, Messages messages,
+                             RaceRunService runs, RaceScoreboardService scoreboards) {
         this.races = races;
         this.ui = ui;
         this.messages = messages;
+        this.runs = runs;
+        this.scoreboards = scoreboards;
     }
 
     @Override
@@ -47,6 +55,13 @@ public final class ToggleRacerAction implements EditorAction {
         races.get(context.raceId()).ifPresent(race -> {
             if (race.isRacer(racerId)) {
                 race.removeRacer(racerId);
+                // A removed player is no longer a participant: drop their run
+                // (also clears the lit beacon) and their sidebar immediately.
+                runs.cancelRun(race.id(), racerId);
+                Player removed = Bukkit.getPlayer(racerId);
+                if (removed != null) {
+                    scoreboards.clear(removed);
+                }
                 context.player().sendMessage(messages.format("racer_removed", "{race}", race.name()));
             } else {
                 var online = Bukkit.getPlayer(racerId);

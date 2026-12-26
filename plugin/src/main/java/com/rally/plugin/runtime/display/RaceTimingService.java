@@ -23,7 +23,8 @@ import java.util.UUID;
 /**
  * Single authoritative loop: renders the unified sidebar (race info, all
  * racers' one-liners, the viewer's personal section, leaderboard) at the
- * configured rate and flushes active-run persistence periodically. The task
+ * configured rate — only to the race's registered racers, never to
+ * bystanders — and flushes active-run persistence periodically. The task
  * handle is stored so it can be cancelled on disable.
  */
 @Singleton
@@ -99,6 +100,9 @@ public final class RaceTimingService {
             }
 
             for (Player player : online) {
+                if (!race.isRacer(player.getUniqueId())) {
+                    continue;
+                }
                 scoreboards.render(player, race, active, bestByRacer, previousOffsets, bestOverall);
             }
         }

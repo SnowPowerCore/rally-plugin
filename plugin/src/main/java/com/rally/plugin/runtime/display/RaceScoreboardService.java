@@ -6,18 +6,21 @@ import com.rally.core.model.RaceRun;
 import com.rally.plugin.runtime.Messages;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import org.bukkit.Bukkit;
 import org.bukkit.ChatColor;
 import org.bukkit.entity.Player;
 import org.bukkit.scoreboard.DisplaySlot;
 import org.bukkit.scoreboard.Objective;
+import org.bukkit.scoreboard.Scoreboard;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
-import java.util.function.LongSupplier;
 
 /**
- * One sidebar for everyone, in sections:
+ * Per-participant sidebar, in sections:
  * 1. race info (name in the title, stage, running/total racers)
  * 2. one-liner statistics of every current racer (checkpoint ticks + time)
  * 3. personal section for the viewer while running: live time, best time,
@@ -32,6 +35,8 @@ public final class RaceScoreboardService {
     private static final int MAX_SCORE = 15;
 
     private final Messages messages;
+    /** Players moved off the shared main scoreboard onto a per-player board. */
+    private final Set<UUID> swapped = new HashSet<>();
 
     @Inject
     public RaceScoreboardService(Messages messages) {
@@ -39,6 +44,9 @@ public final class RaceScoreboardService {
     }
 
     /**
+     * Renders the race sidebar for one viewer. Callers must only invoke this
+     * for the race's registered racers — bystanders are never rendered to.
+     *
      * @param bestOverall the race's single best finished time, shown when the
      *        leaderboard is enabled; null otherwise
      * @param previousCheckpointOffsets for the viewer's last passed checkpoint:
@@ -132,8 +140,22 @@ public final class RaceScoreboardService {
             "{time}", TimeFormat.format(Math.abs(deltaMillis)));
     }
 
+    /**
+     * Objectives and display slots are properties of the Scoreboard object,
+     * not of the player: painting the shared main scoreboard would show the
+     * race sidebar to every online player. Players on the main scoreboard are
+     * therefore moved onto a dedicated per-player board for the race; players
+     * already carrying another plugin's board keep it (the rally objective is
+     * registered there and the sidebar slot claimed for the race's duration).
+     */
     private Objective freshObjective(Player player, RaceDefinition race) {
-        var scoreboard = player.getScoreboard();
+        var manager = Bukkit.getScoreboardManager();
+        Scoreboard scoreboard = player.getScoreboard();
+        if (scoreboard == manager.getMainScoreboard()) {
+            scoreboard = manager.getNewScoreboard();
+            player.setScoreboard(scoreboard);
+            swapped.add(player.getUniqueId());
+        }
         Objective existing = scoreboard.getObjective(OBJECTIVE_NAME);
         if (existing != null) {
             existing.unregister();
@@ -146,11 +168,29 @@ public final class RaceScoreboardService {
 
     public void clear(Player player) {
         if (player != null && player.isOnline()) {
-            var scoreboard = player.getScoreboard();
+            Scoreboard scoreboard = player.getScoreboard();
             Objective existing = scoreboard.getObjective(OBJECTIVE_NAME);
             if (existing != null) {
                 existing.unregister();
             }
+            restoreMainWhenOurs(player, scoreboard);
+        }
+    }
+
+    /** Disable/reload/deletion compensation: drop the rally sidebar everywhere. */
+    public void clearAllOnline() {
+        for (Player player : Bukkit.getOnlinePlayers()) {
+            clear(player);
+        }
+    }
+
+    /** Hands swapped players back the main scoreboard once our board is empty. */
+    private void restoreMainWhenOurs(Player player, Scoreboard scoreboard) {
+        var manager = Bukkit.getScoreboardManager();
+        if (swapped.remove(player.getUniqueId())
+            && scoreboard != manager.getMainScoreboard()
+            && scoreboard.getObjectives().isEmpty()) {
+            player.setScoreboard(manager.getMainScoreboard());
         }
     }
 

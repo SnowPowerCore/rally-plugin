@@ -3,17 +3,18 @@ package com.rally.plugin.runtime.run;
 import com.rally.core.TimeFormat;
 import com.rally.core.model.RaceDefinition;
 import com.rally.core.model.RaceRun;
+import com.rally.core.model.RacerEntry;
 import com.rally.core.model.RunResult;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
-import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.place.MarkerCodec;
 import com.rally.infrastructure.storage.ActiveRunsRepository;
 import com.rally.infrastructure.storage.ResultsRepository;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -38,7 +39,6 @@ public final class RaceRunService {
     private final ResultsRepository results;
     private final Messages messages;
     private final org.bukkit.plugin.java.JavaPlugin plugin;
-    private final RaceScoreboardService scoreboards;
     private final CheckpointBeaconService beacons;
     private final StartCountdownService countdown;
     private final Map<String, Map<UUID, RaceRun>> runsByRace = new LinkedHashMap<>();
@@ -61,7 +61,6 @@ public final class RaceRunService {
                           ResultsRepository results,
                           Messages messages,
                           org.bukkit.plugin.java.JavaPlugin plugin,
-                          RaceScoreboardService scoreboards,
                           CheckpointBeaconService beacons,
                           StartCountdownService countdown) {
         this.races = races;
@@ -69,7 +68,6 @@ public final class RaceRunService {
         this.results = results;
         this.messages = messages;
         this.plugin = plugin;
-        this.scoreboards = scoreboards;
         this.beacons = beacons;
         this.countdown = countdown;
     }
@@ -184,10 +182,6 @@ public final class RaceRunService {
             "{player}", racerName,
             "{time}", TimeFormat.format(time));
         flushRaceAsync(race.id());
-        Player racer = Bukkit.getPlayer(run.racerId());
-        if (racer != null) {
-            Bukkit.getScheduler().runTask(plugin, () -> scoreboards.clear(racer));
-        }
     }
 
     private List<RunResult> appendResult(String raceId, RunResult result) {
@@ -198,8 +192,10 @@ public final class RaceRunService {
 
     public void cancelRun(String raceId, UUID racerId) {
         Map<UUID, RaceRun> byRacer = runsByRace.get(raceId);
-        if (byRacer != null) {
-            byRacer.remove(racerId);
+        if (byRacer != null && byRacer.remove(racerId) != null) {
+            // Converge persistence immediately so a crash cannot resurrect
+            // the cancelled run from the last periodic flush.
+            flushRaceAsync(raceId);
         }
         beacons.clear(raceId, racerId);
     }
@@ -264,11 +260,21 @@ public final class RaceRunService {
         return java.util.OptionalLong.of(pass.offsetMillis());
     }
 
+    /**
+     * Run events reach only the race's registered racers — never the whole
+     * server. The message is resolved once and sent to each online racer.
+     */
     private void broadcast(RaceDefinition race, String key, String... placeholders) {
         String[] args = new String[placeholders.length + 2];
         args[0] = "{race}";
         args[1] = race.name();
         System.arraycopy(placeholders, 0, args, 2, placeholders.length);
-        Bukkit.broadcast(messages.format(key, args));
+        Component message = messages.format(key, args);
+        for (RacerEntry racer : race.racers()) {
+            Player player = Bukkit.getPlayer(racer.playerId());
+            if (player != null) {
+                player.sendMessage(message);
+            }
+        }
     }
 }

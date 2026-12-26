@@ -3,6 +3,7 @@ package com.rally.plugin.bootstrap;
 import com.rally.core.RallyConstants;
 import com.rally.core.model.RaceDefinition;
 import com.rally.core.model.RaceStage;
+import com.rally.core.model.RacerEntry;
 import com.rally.infrastructure.inv.InventoryLoader;
 import com.rally.infrastructure.item.ItemRegistry;
 import com.rally.plugin.command.RallyCommand;
@@ -13,13 +14,16 @@ import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.Settings;
 import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
+import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.RaceTimingService;
+import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.place.CrossingIndex;
 import com.rally.plugin.runtime.prompt.ChatPromptManager;
 import com.rally.plugin.runtime.run.RaceRunService;
 import jakarta.inject.Inject;
 import org.bukkit.Bukkit;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.IOException;
@@ -50,6 +54,8 @@ public final class RallyBootstrap {
     private final Settings settings;
     private final Messages messages;
     private final CheckpointBeaconService beacons;
+    private final RaceScoreboardService scoreboards;
+    private final StartCountdownService countdown;
 
     @Inject
     public RallyBootstrap(JavaPlugin plugin,
@@ -66,7 +72,9 @@ public final class RallyBootstrap {
                           InventoryLoader inventories,
                           Settings settings,
                           Messages messages,
-                          CheckpointBeaconService beacons) {
+                          CheckpointBeaconService beacons,
+                          RaceScoreboardService scoreboards,
+                          StartCountdownService countdown) {
         this.plugin = plugin;
         this.rallyCommand = rallyCommand;
         this.races = races;
@@ -82,6 +90,8 @@ public final class RallyBootstrap {
         this.settings = settings;
         this.messages = messages;
         this.beacons = beacons;
+        this.scoreboards = scoreboards;
+        this.countdown = countdown;
     }
 
     public void onEnable() {
@@ -98,6 +108,10 @@ public final class RallyBootstrap {
                 plugin.getLogger().info("Stage compensation: " + race.id() + " RUNNING -> READY");
             }
         }
+        // A soft reload keeps players online with stale rally sidebars; after
+        // the revert above no race is RUNNING, so drop every board (the timing
+        // loop re-renders racers of any still-RUNNING race within one period).
+        scoreboards.clearAllOnline();
 
         runs.loadPersisted();
 
@@ -110,6 +124,22 @@ public final class RallyBootstrap {
         races.addChangeListener(() -> beacons.racesChanged(races.all()));
         // Runs, checkpoint deltas and jump penalties die with their race.
         races.addChangeListener(() -> runs.racesChanged(races.all()));
+
+        // Deletion compensation: the change listeners above already dropped
+        // their per-race state; this clears what they cannot reach — the
+        // captured countdown task, the removed racers' sidebars, and the
+        // persisted active runs (an empty flush deletes the stored file, so a
+        // recreated race id cannot resurrect old runs).
+        races.addDeleteListener(race -> {
+            countdown.cancelCountdown(race.id());
+            for (RacerEntry racer : race.racers()) {
+                Player player = Bukkit.getPlayer(racer.playerId());
+                if (player != null) {
+                    scoreboards.clear(player);
+                }
+            }
+            runs.flushRaceAsync(race.id());
+        });
 
         PluginCommand command = plugin.getCommand("rally");
         if (command != null) {
@@ -132,6 +162,7 @@ public final class RallyBootstrap {
         beacons.clearAll();
         timing.stop();
         runs.saveAllSync();
+        scoreboards.clearAllOnline();
     }
 
     private void seedDefaultConfigs() {

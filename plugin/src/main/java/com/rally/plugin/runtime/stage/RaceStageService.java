@@ -2,6 +2,7 @@ package com.rally.plugin.runtime.stage;
 
 import com.rally.core.model.RaceDefinition;
 import com.rally.core.model.RaceStage;
+import com.rally.core.model.RacerEntry;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
@@ -10,6 +11,7 @@ import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.run.RaceRunService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
@@ -132,21 +134,25 @@ public final class RaceStageService {
     /** Compensation applied at every transition out of RUNNING. */
     private void compensateStop(RaceDefinition race) {
         countdown.cancelCountdown(race.id());
-        for (var run : runs.activeRuns(race.id())) {
-            Player player = Bukkit.getPlayer(run.racerId());
+        // Only racers ever hold a rally sidebar; bystanders are untouched.
+        for (RacerEntry racer : race.racers()) {
+            Player player = Bukkit.getPlayer(racer.playerId());
             if (player != null) {
                 scoreboards.clear(player);
             }
-        }
-        // Spectator overview boards disappear with the race leaving RUNNING.
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            scoreboards.clear(online);
         }
         runs.clearRace(race.id());
         runs.flushRaceAsync(race.id());
     }
 
+    /** Stage changes reach only the race's registered racers. */
     private void broadcastStage(RaceDefinition race, String key) {
-        Bukkit.broadcast(messages.format(key, "{race}", race.name()));
+        Component message = messages.format(key, "{race}", race.name());
+        for (RacerEntry racer : race.racers()) {
+            Player player = Bukkit.getPlayer(racer.playerId());
+            if (player != null) {
+                player.sendMessage(message);
+            }
+        }
     }
 }
