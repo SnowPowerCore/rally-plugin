@@ -150,10 +150,6 @@ public final class RaceDefinition {
     }
 
     /** True when the race has start + finish lines and at least one racer. */
-    public boolean isReadyToRun() {
-        return hasStartAndFinish() && !racers.isEmpty();
-    }
-
     public boolean hasStartAndFinish() {
         return startLine().map(line -> !line.isEmpty()).orElse(false)
             && finishLine().map(line -> !line.isEmpty()).orElse(false);

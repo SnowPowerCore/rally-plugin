@@ -61,10 +61,4 @@ class RaceOwnershipTest {
         assertThat(loaded.get("monaco").ownerUuid()).isEqualTo(OWNER);
         assertThat(loaded.get("monaco").ownerName()).isEqualTo("SnowCore");
     }
-
-    @Test
-    void pausedStageExistsBetweenRunningAndEnded() {
-        assertThat(RaceStage.PAUSED.ordinal()).isGreaterThan(RaceStage.RUNNING.ordinal());
-        assertThat(RaceStage.PAUSED.ordinal()).isLessThan(RaceStage.ENDED.ordinal());
-    }
 }

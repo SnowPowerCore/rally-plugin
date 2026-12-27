@@ -50,7 +50,7 @@ class RaceManagerTest {
 
     @Test
     void runningRaceCannotBeReActivated() {
-        // activate claims the slot from READY/PAUSED only — a RUNNING race
+        // activate claims the slot from READY only — a RUNNING race
         // holds it; callers restart via stop→ready→start instead.
         RaceManager manager = manager();
         ready(manager, "monaco");
@@ -60,19 +60,16 @@ class RaceManagerTest {
     }
 
     @Test
-    void pausedRaceClaimsTheSlotOnceFree() {
+    void nextRaceClaimsTheSlotOnceFree() {
         RaceManager manager = manager();
         ready(manager, "monaco");
-        manager.create("spa");
-        RaceDefinition paused = manager.get("spa").orElseThrow();
-        paused.setStage(RaceStage.PAUSED);
+        ready(manager, "spa");
 
         assertThat(manager.activate("monaco")).isTrue();
         assertThat(manager.activate("spa")).isFalse();
 
         manager.get("monaco").orElseThrow().setStage(RaceStage.READY);
         assertThat(manager.activate("spa")).isTrue();
-        assertThat(paused.stage()).isEqualTo(RaceStage.RUNNING);
     }
 
     @Test

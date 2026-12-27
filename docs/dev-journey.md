@@ -33,7 +33,7 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 | [RaceDefinition.java](../core/src/main/java/com/rally/core/model/RaceDefinition.java) | the heart: stage, checkpointCount, captureAreaY, vehicles, markerMaterials, racers. Check `isReadyToRun()` (start+finish+racers) and `activeCheckpointLines()` (index < count) — these two gate all gameplay |
 | [MarkerLine.java](../core/src/main/java/com/rally/core/model/MarkerLine.java) · [MarkerKind.java](../core/src/main/java/com/rally/core/model/MarkerKind.java) | same kind+index = one crossing line; checkpoints order-sensitive |
 | [RaceRun.java](../core/src/main/java/com/rally/core/model/RaceRun.java) | epoch-millis timing (restart-safe); ordered `checkpointEpochMillis` list, index = checkpoint index |
-| [RaceStage.java](../core/src/main/java/com/rally/core/model/RaceStage.java) · [RacerEntry.java](../core/src/main/java/com/rally/core/model/RacerEntry.java) | tiny, but the stage enum drives everything downstream; `PAUSED` sits between RUNNING and ENDED (crash pause) |
+| [RaceStage.java](../core/src/main/java/com/rally/core/model/RaceStage.java) · [RacerEntry.java](../core/src/main/java/com/rally/core/model/RacerEntry.java) | tiny, but the stage enum drives everything downstream |
 | [TimeFormat.java](../core/src/main/java/com/rally/core/TimeFormat.java) | `m:ss.SS` used by chat/scoreboard/stats |
 
 ## Stop 4 — Infrastructure (~20 min)
@@ -69,9 +69,8 @@ Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
 | File | Focus |
 |---|---|
 | [RaceRunService.java](../plugin/src/main/java/com/rally/plugin/runtime/run/RaceRunService.java) | the state machine: `handleStart` (ignores re-cross), `handleCheckpoint` (ordered index check → `LastPass` record for deltas), `handleFinish` (requires all checkpoints, else `finish_missing_checkpoints`). Check `previousCheckpointOffset` (excludes own pass) and `clearRace` (removes runs AND pass history) |
-| [RaceStageService.java](../plugin/src/main/java/com/rally/plugin/runtime/stage/RaceStageService.java) | stage transitions with compensations: every exit from RUNNING/PAUSED → `compensateStop` (cancel countdown + pause, clear boards incl. spectators, drop runs, flush). READY validation via `validateForReady`; `resumeFromPause` arms the resume countdown |
-| [RacePauseService.java](../plugin/src/main/java/com/rally/plugin/runtime/pause/RacePauseService.java) · [RacePauseListener.java](../plugin/src/main/java/com/rally/plugin/runtime/pause/RacePauseListener.java) | crash-only pause (`TIMED_OUT`/`ERRONEOUS_STATE` quits, never `DISCONNECTED`/`KICKED`); freeze pins positions (camera free); pause clock = remembered instant shifted out of all runs at GO; resume via owner `/rally continue` or auto when all racers are back (load grace delay) |
-| [RaceManager.java](../plugin/src/main/java/com/rally/plugin/runtime/RaceManager.java) | id normalization (`normalize`), change-listener fan-out (`fireChange` → index rebuild); `activate` = atomic single-RUNNING-slot claim (check + stage write under the manager lock) — every path into RUNNING (start, resume GO) must go through it |
+| [RaceStageService.java](../plugin/src/main/java/com/rally/plugin/runtime/stage/RaceStageService.java) | stage transitions with compensations: every exit from RUNNING → `compensateStop` (cancel countdown, clear boards incl. spectators, drop runs, flush). READY validation via `validateForReady` |
+| [RaceManager.java](../plugin/src/main/java/com/rally/plugin/runtime/RaceManager.java) | id normalization (`normalize`), change-listener fan-out (`fireChange` → index rebuild); `activate` = atomic single-RUNNING-slot claim (check + stage write under the manager lock) — every path into RUNNING must go through it |
 | [Settings.java](../plugin/src/main/java/com/rally/plugin/runtime/Settings.java) · [Messages.java](../plugin/src/main/java/com/rally/plugin/runtime/Messages.java) | typed getters with defaults; `has/text/format` used by help + scoreboards |
 
 ## Stop 8 — Display (~15 min)

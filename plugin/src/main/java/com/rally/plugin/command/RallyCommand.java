@@ -32,8 +32,7 @@ public final class RallyCommand implements CommandExecutor, TabCompleter {
                         InfoRaceSubCommand info, ListRacesSubCommand list, LeaderboardRaceSubCommand leaderboard,
                         VehicleRaceSubCommand vehicle, StageRaceSubCommand stage,
                         StatsRaceSubCommand stats, HelpSubCommand help,
-                        ResetRaceSubCommand reset, ReloadSubCommand reload,
-                        ContinueRaceSubCommand continueRace) {
+                        ResetRaceSubCommand reset, ReloadSubCommand reload) {
         this.messages = messages;
         this.registry = registry;
         register(create);
@@ -48,7 +47,6 @@ public final class RallyCommand implements CommandExecutor, TabCompleter {
         register(help);
         register(reset);
         register(reload);
-        register(continueRace);
     }
 
     private void register(RallySubCommand subCommand) {
@@ -74,7 +72,9 @@ public final class RallyCommand implements CommandExecutor, TabCompleter {
         }
         subCommand.execute(player, sender, args);
         return true;
-    }    @Override
+    }
+    
+    @Override
     public List<String> onTabComplete(CommandSender sender, Command command, String alias, String[] args) {
         if (args.length == 1) {
             return subCommands.keySet().stream()

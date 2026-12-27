@@ -17,8 +17,6 @@ import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
 import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.RaceTimingService;
 import com.rally.plugin.runtime.display.StartCountdownService;
-import com.rally.plugin.runtime.pause.RacePauseListener;
-import com.rally.plugin.runtime.pause.RacePauseService;
 import com.rally.plugin.runtime.place.CrossingIndex;
 import com.rally.plugin.runtime.prompt.ChatPromptManager;
 import com.rally.plugin.runtime.run.RaceRunService;
@@ -51,7 +49,6 @@ public final class RallyBootstrap {
     private final MarkerBlockListener markerBlockListener;
     private final EditorInventoryListener editorInventoryListener;
     private final ChatPromptManager chatPromptManager;
-    private final RacePauseListener pauseListener;
     private final ItemRegistry items;
     private final InventoryLoader inventories;
     private final Settings settings;
@@ -59,7 +56,6 @@ public final class RallyBootstrap {
     private final CheckpointBeaconService beacons;
     private final RaceScoreboardService scoreboards;
     private final StartCountdownService countdown;
-    private final RacePauseService pauses;
 
     @Inject
     public RallyBootstrap(JavaPlugin plugin,
@@ -72,15 +68,13 @@ public final class RallyBootstrap {
                           MarkerBlockListener markerBlockListener,
                           EditorInventoryListener editorInventoryListener,
                           ChatPromptManager chatPromptManager,
-                          RacePauseListener pauseListener,
                           ItemRegistry items,
                           InventoryLoader inventories,
                           Settings settings,
                           Messages messages,
                           CheckpointBeaconService beacons,
                           RaceScoreboardService scoreboards,
-                          StartCountdownService countdown,
-                          RacePauseService pauses) {
+                          StartCountdownService countdown) {
         this.plugin = plugin;
         this.rallyCommand = rallyCommand;
         this.races = races;
@@ -91,7 +85,6 @@ public final class RallyBootstrap {
         this.markerBlockListener = markerBlockListener;
         this.editorInventoryListener = editorInventoryListener;
         this.chatPromptManager = chatPromptManager;
-        this.pauseListener = pauseListener;
         this.items = items;
         this.inventories = inventories;
         this.settings = settings;
@@ -99,7 +92,6 @@ public final class RallyBootstrap {
         this.beacons = beacons;
         this.scoreboards = scoreboards;
         this.countdown = countdown;
-        this.pauses = pauses;
     }
 
     public void onEnable() {
@@ -107,15 +99,13 @@ public final class RallyBootstrap {
 
         races.load();
 
-        // Stage compensation after restart: anything stuck in RUNNING (or
-        // PAUSED — the freeze and pause clock are memory-only) goes back to
-        // READY; persisted active runs are kept so timing resumes.
+        // Stage compensation after restart: anything stuck in RUNNING goes
+        // back to READY; persisted active runs are kept so timing resumes.
         for (RaceDefinition race : races.all().values()) {
-            if (race.stage() == RaceStage.RUNNING || race.stage() == RaceStage.PAUSED) {
-                RaceStage previous = race.stage();
+            if (race.stage() == RaceStage.RUNNING) {
                 race.setStage(RaceStage.READY);
                 races.save(race);
-                plugin.getLogger().info("Stage compensation: " + race.id() + " " + previous + " -> READY");
+                plugin.getLogger().info("Stage compensation: " + race.id() + " RUNNING -> READY");
             }
         }
         // A soft reload keeps players online with stale rally sidebars; after
@@ -142,7 +132,6 @@ public final class RallyBootstrap {
         // recreated race id cannot resurrect old runs).
         races.addDeleteListener(race -> {
             countdown.cancelCountdown(race.id());
-            pauses.cancelPause(race.id()); // unfreezes racers of a deleted paused race
             for (RacerEntry racer : race.racers()) {
                 Player player = Bukkit.getPlayer(racer.playerId());
                 if (player != null) {
@@ -162,7 +151,6 @@ public final class RallyBootstrap {
         Bukkit.getPluginManager().registerEvents(markerBlockListener, plugin);
         Bukkit.getPluginManager().registerEvents(editorInventoryListener, plugin);
         Bukkit.getPluginManager().registerEvents(chatPromptManager, plugin);
-        Bukkit.getPluginManager().registerEvents(pauseListener, plugin);
 
         timing.start();
         beacons.start();

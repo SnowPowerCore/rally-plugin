@@ -80,20 +80,4 @@ public final class RaceRun {
     public long finishTimeMillis() {
         return isFinished() ? finishEpochMillis - startEpochMillis + penaltyMillis : -1L;
     }
-
-    /**
-     * Moves every recorded timestamp (start, checkpoints, finish) forward by
-     * {@code deltaMillis} — the race-pause mechanic: elapsed times and
-     * offsets stay exactly as they were when the clock stopped.
-     */
-    public void shiftEpochs(long deltaMillis) {
-        if (deltaMillis <= 0L) {
-            return;
-        }
-        startEpochMillis += deltaMillis;
-        checkpointEpochMillis.replaceAll(millis -> millis + deltaMillis);
-        if (finishEpochMillis > 0L) {
-            finishEpochMillis += deltaMillis;
-        }
-    }
 }

@@ -14,7 +14,7 @@ class RaceStagesTest {
         assertThat(race.stage()).isEqualTo(RaceStage.SETUP);
         assertThat(race.checkpointCount()).isZero();
         assertThat(race.racers()).isEmpty();
-        assertThat(race.isReadyToRun()).isFalse();
+        assertThat(race.hasStartAndFinish()).isFalse();
     }
 
     @Test
@@ -24,10 +24,7 @@ class RaceStagesTest {
         race.ensureLine(MarkerKind.FINISH, 0).addBlock(new BlockRef("world", 10, 64, 0));
 
         assertThat(race.hasStartAndFinish()).isTrue();
-        assertThat(race.isReadyToRun()).isFalse(); // no racers yet
-
-        race.addRacer(new RacerEntry(UUID.nameUUIDFromBytes("r".getBytes()), "Racer"));
-        assertThat(race.isReadyToRun()).isTrue();
+        assertThat(race.racers()).isEmpty(); // stage validation also demands racers
     }
 
     @Test

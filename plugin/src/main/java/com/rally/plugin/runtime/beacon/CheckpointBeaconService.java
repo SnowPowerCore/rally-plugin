@@ -118,8 +118,7 @@ public final class CheckpointBeaconService {
         }
         for (Map.Entry<String, Map<UUID, LitTarget>> raceEntry : litByRace.entrySet()) {
             RaceDefinition race = races.get(raceEntry.getKey()).orElse(null);
-            if (race == null
-                || (race.stage() != RaceStage.RUNNING && race.stage() != RaceStage.PAUSED)) {
+            if (race == null || race.stage() != RaceStage.RUNNING) {
                 continue;
             }
             BeaconColor color = race.beaconColor();

@@ -115,14 +115,12 @@ public final class RaceManager {
      * Atomically moves the race into RUNNING — the single-RUNNING-slot rule:
      * at most one rally race may be active at a time. The slot check and the
      * stage write happen under the manager lock, so two concurrent starts
-     * (command, stage button, resume GO) can never both win. Accepts a race
-     * in READY (start) or PAUSED (resume); anything else is rejected. False
-     * leaves the race untouched.
+     * (command, stage button) can never both win. Only a READY race can be
+     * activated; false leaves the race untouched.
      */
     public synchronized boolean activate(String raceId) {
         RaceDefinition race = races.get(normalize(raceId));
-        if (race == null
-            || (race.stage() != RaceStage.READY && race.stage() != RaceStage.PAUSED)) {
+        if (race == null || race.stage() != RaceStage.READY) {
             return false;
         }
         for (RaceDefinition other : races.values()) {

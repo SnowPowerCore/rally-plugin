@@ -39,8 +39,6 @@ public final class StartCountdownService {
     private final Map<String, Set<UUID>> startedByRace = new ConcurrentHashMap<>();
     /** Active countdown task per race id, cancelled on GO or compensation. */
     private final Map<String, BukkitTask> tasksByRace = new ConcurrentHashMap<>();
-    /** Resume completions: executed at GO, dropped on compensation. */
-    private final Map<String, Runnable> onGoByRace = new ConcurrentHashMap<>();
 
     @Inject
     public StartCountdownService(JavaPlugin plugin, com.rally.plugin.runtime.Messages messages) {
@@ -51,11 +49,6 @@ public final class StartCountdownService {
     /** True while the race's start countdown is still running (before "GO!"). */
     public boolean isCountingDown(String raceId) {
         return countingDown.contains(raceId);
-    }
-
-    /** True while any countdown (start or resume) is in flight for the race. */
-    public boolean hasActiveCountdown(String raceId) {
-        return countingDown.contains(raceId) || tasksByRace.containsKey(raceId);
     }
 
     /** A racer crossed the start line early: stop showing them the countdown. */
@@ -69,25 +62,6 @@ public final class StartCountdownService {
     public void startCountdown(RaceDefinition race) {
         countingDown.add(race.id());
         startedByRace.put(race.id(), ConcurrentHashMap.newKeySet());
-        startTitles(race, subtitle(race, "countdown_subtitle"), null);
-    }
-
-    /**
-     * Pause-resume countdown: same 10s titles to every registered racer (no
-     * started-racer filtering — everyone is mid-race), no jump-penalty
-     * window; {@code onGo} runs at GO (never on compensation).
-     */
-    public void startResumeCountdown(RaceDefinition race, Runnable onGo) {
-        onGoByRace.put(race.id(), onGo);
-        startTitles(race, subtitle(race, "resume_subtitle"), onGo);
-    }
-
-    private net.kyori.adventure.text.Component subtitle(RaceDefinition race, String key) {
-        return messages.format(key, "{race}", race.name());
-    }
-
-    /** Shared countdown task; {@code onGo} non-null marks a resume countdown. */
-    private void startTitles(RaceDefinition race, net.kyori.adventure.text.Component subtitle, Runnable onGo) {
         var taskRef = new Object() {
             BukkitTask task;
         };
@@ -100,18 +74,14 @@ public final class StartCountdownService {
                     // Capture the skip set before cancelling: cancelCountdown
                     // clears it, and the false starters must not see "GO!".
                     Set<UUID> started = startedByRace.get(race.id());
-                    Runnable go = onGoByRace.remove(race.id());
                     cancelCountdown(race.id());
                     broadcastTitle(race, started, Component.text("GO!"),
                         Component.text(race.name() + " has started!",
                             net.kyori.adventure.text.format.NamedTextColor.GREEN));
-                    if (go != null) {
-                        go.run();
-                    }
                     return;
                 }
                 broadcastTitle(race, startedByRace.get(race.id()),
-                    Component.text(String.valueOf(secondsLeft)), subtitle);
+                    Component.text(String.valueOf(secondsLeft)), subtitle(race));
                 secondsLeft--;
             }
         }, 0L, 20L);
@@ -121,11 +91,14 @@ public final class StartCountdownService {
         }
     }
 
+    private net.kyori.adventure.text.Component subtitle(RaceDefinition race) {
+        return messages.format("countdown_subtitle", "{race}", race.name());
+    }
+
     /** Compensation: cancel the race's countdown without waiting for "GO". */
     public void cancelCountdown(String raceId) {
         countingDown.remove(raceId);
         startedByRace.remove(raceId);
-        onGoByRace.remove(raceId); // dropped, never run on compensation
         BukkitTask task = tasksByRace.remove(raceId);
         if (task != null) {
             task.cancel();

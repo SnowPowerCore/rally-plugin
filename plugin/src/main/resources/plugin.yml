@@ -7,7 +7,7 @@ description: Rally racing — start/finish lines, stopwatch, checkpoints, leader
 commands:
   rally:
     description: Manage rally races
-    usage: /rally <create|delete|edit|info|list|stage|vehicle|leaderboard|stats|reset|continue|reload>
+    usage: /rally <create|delete|edit|info|list|stage|vehicle|leaderboard|stats|reset|reload>
     permission: rally.admin
 permissions:
   rally.admin:

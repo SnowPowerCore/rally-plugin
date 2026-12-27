@@ -67,14 +67,11 @@ public final class RallyModule extends AbstractModule {
         bind(RenameRacePrompt.class);
         bind(TestInstanceBeams.class).in(Singleton.class);
         bind(CheckpointBeaconService.class).in(Singleton.class);
-        bind(com.rally.plugin.runtime.pause.RacePauseService.class).in(Singleton.class);
-        bind(com.rally.plugin.runtime.pause.RacePauseListener.class);
 
         bind(RaceCrossingListener.class);
         bind(MarkerBlockListener.class);
         bind(EditorInventoryListener.class);
         bind(RallyCommand.class);
-        bind(com.rally.plugin.command.ContinueRaceSubCommand.class);
         bind(com.rally.plugin.bootstrap.RallyBootstrap.class);
 
         // Editor inventory renderers (omega-racing pattern): one class per
