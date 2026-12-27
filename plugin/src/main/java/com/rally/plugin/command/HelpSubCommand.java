@@ -53,4 +53,15 @@ public final class HelpSubCommand extends RallySubCommand {
         sender.sendMessage(messages.format("help_footer"));
         return true;
     }
+
+    @Override
+    public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
+        if (args.length == 2) {
+            String prefix = args[1].toLowerCase();
+            return registry.names().stream()
+                .filter(name -> name.startsWith(prefix))
+                .toList();
+        }
+        return java.util.List.of();
+    }
 }
