@@ -12,6 +12,7 @@ import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
@@ -102,6 +103,16 @@ public final class StartCountdownService {
         BukkitTask task = tasksByRace.remove(raceId);
         if (task != null) {
             task.cancel();
+        }
+    }
+
+    /** Definitions changed (reload of a manually deleted race): countdowns
+     * of races that no longer exist end immediately. */
+    public void racesChanged(Map<String, RaceDefinition> all) {
+        for (String raceId : List.copyOf(tasksByRace.keySet())) {
+            if (!all.containsKey(raceId)) {
+                cancelCountdown(raceId);
+            }
         }
     }
 

@@ -51,15 +51,15 @@ public final class RaceScoreboardService {
      *
      * @param bestOverall the race's single best finished time, shown when the
      *        leaderboard is enabled; null otherwise
-     * @param previousCheckpointOffsets for the viewer's last passed checkpoint:
-     *        the offset (run-relative ms) of the previous racer's pass, empty
-     *        when no one has passed it yet
+     * @param bestCheckpointOffsets for the viewer's last passed checkpoint:
+     *        the best offset (run-relative ms) any other racer recorded at
+     *        that checkpoint; absent when the viewer is first there
      */
     public void render(Player player,
                        RaceDefinition race,
                        List<RaceRun> activeRuns,
                        Map<UUID, Long> bestByRacer,
-                       Map<UUID, Long> previousCheckpointOffsets,
+                       Map<UUID, Long> bestCheckpointOffsets,
                        Long bestOverall) {
         if (!online(player)) {
             return;
@@ -108,12 +108,12 @@ public final class RaceScoreboardService {
             if (best != null) {
                 set(objective, line("sb_best_line", "{time}", TimeFormat.format(best)), score--);
             }
-            Long previous = previousCheckpointOffsets.get(viewerId);
-            if (previous != null) {
+            Long bestCheckpoint = bestCheckpointOffsets.get(viewerId);
+            if (bestCheckpoint != null) {
                 int lastIndex = ownRun.checkpointsPassed() - 1;
                 if (lastIndex >= 0) {
                     long ownOffset = ownRun.checkpointEpochMillis().get(lastIndex) - ownRun.startEpochMillis();
-                    long delta = ownOffset - previous;
+                    long delta = ownOffset - bestCheckpoint;
                     set(objective, deltaLine(delta), score--);
                 }
             }

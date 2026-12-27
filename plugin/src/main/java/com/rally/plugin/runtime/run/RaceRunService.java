@@ -8,6 +8,7 @@ import com.rally.core.model.RunResult;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.beacon.CheckpointBeaconService;
+import com.rally.plugin.runtime.display.RaceScoreboardService;
 import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.place.MarkerCodec;
 import com.rally.infrastructure.storage.ActiveRunsRepository;
@@ -41,9 +42,10 @@ public final class RaceRunService {
     private final org.bukkit.plugin.java.JavaPlugin plugin;
     private final CheckpointBeaconService beacons;
     private final StartCountdownService countdown;
+    private final RaceScoreboardService scoreboards;
     private final Map<String, Map<UUID, RaceRun>> runsByRace = new LinkedHashMap<>();
-    /** Last pass of each checkpoint index per race, for delta comparisons. */
-    private final Map<String, Map<Integer, LastPass>> lastCheckpointPass = new LinkedHashMap<>();
+    /** Best pass offset per checkpoint index per racer, for delta comparisons. */
+    private final Map<String, Map<Integer, Map<UUID, Long>>> bestCheckpointPass = new LinkedHashMap<>();
     /**
      * Racers who jumped the start in the current start→stop cycle. The
      * penalty applies to every run they make until the cycle's state resets
@@ -52,9 +54,6 @@ public final class RaceRunService {
      */
     private final Map<String, Set<UUID>> jumpedStartByRace = new LinkedHashMap<>();
 
-    private record LastPass(UUID racerId, long offsetMillis) {
-    }
-
     @Inject
     public RaceRunService(RaceManager races,
                           ActiveRunsRepository activeRuns,
@@ -62,7 +61,8 @@ public final class RaceRunService {
                           Messages messages,
                           org.bukkit.plugin.java.JavaPlugin plugin,
                           CheckpointBeaconService beacons,
-                          StartCountdownService countdown) {
+                          StartCountdownService countdown,
+                          RaceScoreboardService scoreboards) {
         this.races = races;
         this.activeRuns = activeRuns;
         this.results = results;
@@ -70,6 +70,7 @@ public final class RaceRunService {
         this.plugin = plugin;
         this.beacons = beacons;
         this.countdown = countdown;
+        this.scoreboards = scoreboards;
     }
 
     public void loadPersisted() {
@@ -157,9 +158,11 @@ public final class RaceRunService {
                 "{total}", String.valueOf(total),
                 "{time}", TimeFormat.format(run.elapsedAt(now)));
         }
-        // Record the pass so later racers can compare their delta against it.
-        lastCheckpointPass.computeIfAbsent(race.id(), k -> new LinkedHashMap<>())
-            .put(marker.index(), new LastPass(racerId, run.elapsedAt(now)));
+        // Record the pass so later racers can compare their delta against the
+        // best offset at this checkpoint (their own passes never count).
+        bestCheckpointPass.computeIfAbsent(race.id(), k -> new LinkedHashMap<>())
+            .computeIfAbsent(marker.index(), k -> new LinkedHashMap<>())
+            .merge(racerId, run.elapsedAt(now), Long::min);
     }
 
     private void handleFinish(RaceDefinition race, String racerName,
@@ -229,35 +232,52 @@ public final class RaceRunService {
 
     public void clearRace(String raceId) {
         runsByRace.remove(raceId);
-        lastCheckpointPass.remove(raceId);
+        bestCheckpointPass.remove(raceId);
         jumpedStartByRace.remove(raceId);
         beacons.clearRace(raceId);
     }
 
     /**
-     * Race definitions changed (race deleted): drop all per-race state of
-     * races that no longer exist, including active runs and jump penalties.
+     * Race definitions changed (reload after a manual deletion, or race
+     * deleted): drop all per-race state of races that no longer exist —
+     * runs, best checkpoint passes, jump penalties — and clear the rally
+     * sidebar of their online racers (nothing else would ever remove it).
      */
     public void racesChanged(Map<String, RaceDefinition> all) {
+        for (String raceId : List.copyOf(runsByRace.keySet())) {
+            if (all.containsKey(raceId)) {
+                continue;
+            }
+            for (UUID racerId : List.copyOf(runsByRace.get(raceId).keySet())) {
+                Player player = Bukkit.getPlayer(racerId);
+                if (player != null) {
+                    scoreboards.clear(player);
+                }
+            }
+        }
         runsByRace.keySet().retainAll(all.keySet());
-        lastCheckpointPass.keySet().retainAll(all.keySet());
+        bestCheckpointPass.keySet().retainAll(all.keySet());
         jumpedStartByRace.keySet().retainAll(all.keySet());
     }
 
     /**
-     * Offset of the last (other) racer passing the given checkpoint index,
-     * for delta comparison; empty when no one has passed it before.
+     * Best offset any <em>other</em> racer recorded at the given checkpoint
+     * index, for delta comparison; empty when the viewer is first (or alone)
+     * at that checkpoint.
      */
-    public java.util.OptionalLong previousCheckpointOffset(String raceId, int checkpointIndex, UUID racerId) {
-        Map<Integer, LastPass> byIndex = lastCheckpointPass.get(raceId);
+    public java.util.OptionalLong bestCheckpointOffset(String raceId, int checkpointIndex, UUID viewerId) {
+        Map<Integer, Map<UUID, Long>> byIndex = bestCheckpointPass.get(raceId);
         if (byIndex == null) {
             return java.util.OptionalLong.empty();
         }
-        LastPass pass = byIndex.get(checkpointIndex);
-        if (pass == null || pass.racerId().equals(racerId)) {
+        Map<UUID, Long> byRacer = byIndex.get(checkpointIndex);
+        if (byRacer == null) {
             return java.util.OptionalLong.empty();
         }
-        return java.util.OptionalLong.of(pass.offsetMillis());
+        return byRacer.entrySet().stream()
+            .filter(entry -> !entry.getKey().equals(viewerId))
+            .mapToLong(Map.Entry::getValue)
+            .min();
     }
 
     /**

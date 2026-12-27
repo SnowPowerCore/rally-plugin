@@ -53,10 +53,20 @@ public final class RaceManager {
         }
     }
 
+    /**
+     * Re-reads every race definition from disk and fires the change
+     * listeners, so all downstream caches (crossing index, beacon lights,
+     * run state, countdowns) rebuild against exactly what is on disk. A race
+     * whose folder was removed outside the plugin is therefore dropped from
+     * memory cleanly on the next load — including a manual deletion plus
+     * {@code /rally reload}. At plugin enable the listeners are not yet
+     * registered, making the fire a no-op there.
+     */
     public void load() {
         races.clear();
         races.putAll(repository.loadAll());
         logger.info("Loaded " + races.size() + " races");
+        fireChange();
     }
 
     public boolean create(String name) {

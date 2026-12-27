@@ -124,6 +124,9 @@ public final class RallyBootstrap {
         races.addChangeListener(() -> beacons.racesChanged(races.all()));
         // Runs, checkpoint deltas and jump penalties die with their race.
         races.addChangeListener(() -> runs.racesChanged(races.all()));
+        // A race that vanished via reload (manual folder deletion) cannot
+        // reach the delete listener — its countdown ends here.
+        races.addChangeListener(() -> countdown.racesChanged(races.all()));
 
         // Deletion compensation: the change listeners above already dropped
         // their per-race state; this clears what they cannot reach — the

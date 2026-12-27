@@ -89,21 +89,21 @@ public final class RaceTimingService {
             Long bestOverall = race.isLeaderboardEnabled() ? bestOverall(race.id()) : null;
             Map<UUID, Long> bestByRacer = race.isLeaderboardEnabled() ? bestByRacer(race.id()) : Map.of();
 
-            Map<UUID, Long> previousOffsets = new HashMap<>();
+            Map<UUID, Long> bestCheckpointOffsets = new HashMap<>();
             for (RaceRun run : active) {
                 if (run.checkpointsPassed() == 0) {
                     continue;
                 }
                 int lastIndex = run.checkpointsPassed() - 1;
-                runs.previousCheckpointOffset(race.id(), lastIndex, run.racerId())
-                    .ifPresent(offset -> previousOffsets.put(run.racerId(), offset));
+                runs.bestCheckpointOffset(race.id(), lastIndex, run.racerId())
+                    .ifPresent(offset -> bestCheckpointOffsets.put(run.racerId(), offset));
             }
 
             for (Player player : online) {
                 if (!race.isRacer(player.getUniqueId())) {
                     continue;
                 }
-                scoreboards.render(player, race, active, bestByRacer, previousOffsets, bestOverall);
+                scoreboards.render(player, race, active, bestByRacer, bestCheckpointOffsets, bestOverall);
             }
         }
     }

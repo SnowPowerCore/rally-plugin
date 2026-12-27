@@ -8,7 +8,10 @@ import com.rally.infrastructure.storage.JsonStore;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Comparator;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -57,6 +60,40 @@ class RaceManagerTest {
         assertThat(manager.activate("monaco")).isTrue();
         assertThat(manager.activate("monaco")).isFalse();
         assertThat(manager.get("monaco").orElseThrow().stage()).isEqualTo(RaceStage.RUNNING);
+    }
+
+    @Test
+    void reloadDropsPhysicallyDeletedRaceAndFiresListeners() throws Exception {
+        // The "delete folder + /rally reload" scenario: load() must drop the
+        // race from memory and fire the change listeners exactly once, so
+        // every downstream cache rebuilds against the disk state.
+        RaceManager manager = manager();
+        manager.create("monaco");
+        manager.create("spa");
+        AtomicInteger changes = new AtomicInteger();
+        manager.addChangeListener(changes::incrementAndGet);
+
+        Path monacoDir = dataFolder.resolve("races/monaco");
+        try (var walk = Files.walk(monacoDir)) {
+            walk.sorted(Comparator.reverseOrder()).forEach(path -> path.toFile().delete());
+        }
+
+        manager.load();
+
+        assertThat(manager.all()).containsOnlyKeys("spa");
+        assertThat(changes.get()).isEqualTo(1);
+    }
+
+    @Test
+    void loadWithoutListenersIsSafe() {
+        // At plugin enable the listeners are not yet registered: load must
+        // simply rebuild the map without firing anything.
+        RaceManager manager = manager();
+        manager.create("monaco");
+
+        manager.load();
+
+        assertThat(manager.all()).containsOnlyKeys("monaco");
     }
 
     @Test

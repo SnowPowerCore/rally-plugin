@@ -112,8 +112,8 @@
   "capture_area_current": "&eCapture Area (Y): &f{count}",
   "racers_cleared": "&cRemoved {count} racer(s) from &f{race}&c.",
   "sb_best_line": "&7Your best: &a{time}",
-  "sb_delta_better": "&aDelta: {time} (faster than previous)",
-  "sb_delta_worse": "&cDelta: {time} (slower than previous)",
+  "sb_delta_better": "&aDelta: {time} (faster than best)",
+  "sb_delta_worse": "&cDelta: {time} (slower than best)",
   "help_header": "&6&lRally — Commands",
   "help_entry": "&e/rally {cmd} &8- {desc}",
   "help_footer": "&7Details: &e/rally help <command>",
@@ -143,6 +143,6 @@
   "help_short_reset": "clear all results of a race",
   "help_detail_reset": "Empties the results file; the leaderboard restarts empty. Active runs are cancelled.",
   "help_short_reload": "reload all JSON configuration",
-  "help_detail_reload": "Re-reads settings.json, messages.json, items.json and invs.json from the plugin data folder."
+  "help_detail_reload": "Re-reads settings.json, messages.json, items.json and invs.json, plus every race definition from races/.&nA race whose folder was removed from races/ is dropped from memory: its markers, lights, runs and countdown are cleaned up.",
 }
 
