@@ -4,21 +4,59 @@
     "type": "CHEST",
     "size": 36,
     "name": "&bRace Setup: {race} &8[{stage}]",
+    "titleLocales": {
+      "ru": "&bНастройка гонки: {race} &8[{stage}]",
+      "tr": "&bYarış Kurulumu: {race} &8[{stage}]"
+    },
     "items": [
-      {"slot": 2, "referenceId": "rally:ui/rename"},
-      {"slot": 4, "referenceId": "rally:ui/checkpoints"},
-      {"slot": 6, "referenceId": "rally:ui/capture"},
-
-      {"slot": 11, "referenceId": "rally:ui/racers"},
-      {"slot": 13, "referenceId": "rally:ui/racers_list"},
-      {"slot": 15, "referenceId": "rally:ui/clear_racers"},
-
-      {"slot": 20, "referenceId": "rally:ui/misc"},
-      {"slot": 22, "referenceId": "rally:ui/stage"},
-      {"slot": 24, "referenceId": "rally:ui/leaderboard"},
-      {"slot": 31, "referenceId": "rally:ui/beacon_color"},
-
-      {"slot": 35, "referenceId": "rally:ui/close"}
+      {
+        "slot": 2,
+        "referenceId": "rally:ui/rename"
+      },
+      {
+        "slot": 4,
+        "referenceId": "rally:ui/checkpoints"
+      },
+      {
+        "slot": 6,
+        "referenceId": "rally:ui/capture"
+      },
+      {
+        "slot": 8,
+        "referenceId": "rally:ui/concurrent"
+      },
+      {
+        "slot": 11,
+        "referenceId": "rally:ui/racers"
+      },
+      {
+        "slot": 13,
+        "referenceId": "rally:ui/racers_list"
+      },
+      {
+        "slot": 15,
+        "referenceId": "rally:ui/clear_racers"
+      },
+      {
+        "slot": 20,
+        "referenceId": "rally:ui/misc"
+      },
+      {
+        "slot": 22,
+        "referenceId": "rally:ui/stage"
+      },
+      {
+        "slot": 24,
+        "referenceId": "rally:ui/leaderboard"
+      },
+      {
+        "slot": 31,
+        "referenceId": "rally:ui/beacon_color"
+      },
+      {
+        "slot": 35,
+        "referenceId": "rally:ui/close"
+      }
     ]
   },
   {
@@ -26,12 +64,31 @@
     "type": "CHEST",
     "size": 27,
     "name": "&bBeacon Light: {race}",
+    "titleLocales": {
+      "ru": "&bМаяк: {race}",
+      "tr": "&bDeniz Feneri Işığı: {race}"
+    },
     "items": [
-      {"slot": 10, "referenceId": "rally:ui/beacon_color_off"},
-      {"slot": 12, "referenceId": "rally:ui/beacon_color_gray"},
-      {"slot": 14, "referenceId": "rally:ui/beacon_color_green"},
-      {"slot": 16, "referenceId": "rally:ui/beacon_color_red"},
-      {"slot": 26, "referenceId": "rally:ui/back"}
+      {
+        "slot": 10,
+        "referenceId": "rally:ui/beacon_color_off"
+      },
+      {
+        "slot": 12,
+        "referenceId": "rally:ui/beacon_color_gray"
+      },
+      {
+        "slot": 14,
+        "referenceId": "rally:ui/beacon_color_green"
+      },
+      {
+        "slot": 16,
+        "referenceId": "rally:ui/beacon_color_red"
+      },
+      {
+        "slot": 26,
+        "referenceId": "rally:ui/back"
+      }
     ]
   },
   {
@@ -39,13 +96,35 @@
     "type": "CHEST",
     "size": 27,
     "name": "&bCapture Area (Y): {race}",
+    "titleLocales": {
+      "ru": "&bЗона захвата (Y): {race}",
+      "tr": "&bYakalama Alanı (Y): {race}"
+    },
     "items": [
-      {"slot": 10, "referenceId": "rally:ui/num_minus_10"},
-      {"slot": 11, "referenceId": "rally:ui/num_minus_1"},
-      {"slot": 13, "referenceId": "rally:ui/num_current"},
-      {"slot": 15, "referenceId": "rally:ui/num_plus_1"},
-      {"slot": 16, "referenceId": "rally:ui/num_plus_10"},
-      {"slot": 26, "referenceId": "rally:ui/back"}
+      {
+        "slot": 10,
+        "referenceId": "rally:ui/num_minus_10"
+      },
+      {
+        "slot": 11,
+        "referenceId": "rally:ui/num_minus_1"
+      },
+      {
+        "slot": 13,
+        "referenceId": "rally:ui/num_current"
+      },
+      {
+        "slot": 15,
+        "referenceId": "rally:ui/num_plus_1"
+      },
+      {
+        "slot": 16,
+        "referenceId": "rally:ui/num_plus_10"
+      },
+      {
+        "slot": 26,
+        "referenceId": "rally:ui/back"
+      }
     ]
   },
   {
@@ -53,13 +132,35 @@
     "type": "CHEST",
     "size": 27,
     "name": "&bCheckpoints: {race}",
+    "titleLocales": {
+      "ru": "&bЧекпоинты: {race}",
+      "tr": "&bKontrol noktaları: {race}"
+    },
     "items": [
-      {"slot": 10, "referenceId": "rally:ui/num_minus_10"},
-      {"slot": 11, "referenceId": "rally:ui/num_minus_1"},
-      {"slot": 13, "referenceId": "rally:ui/num_current"},
-      {"slot": 15, "referenceId": "rally:ui/num_plus_1"},
-      {"slot": 16, "referenceId": "rally:ui/num_plus_10"},
-      {"slot": 26, "referenceId": "rally:ui/back"}
+      {
+        "slot": 10,
+        "referenceId": "rally:ui/num_minus_10"
+      },
+      {
+        "slot": 11,
+        "referenceId": "rally:ui/num_minus_1"
+      },
+      {
+        "slot": 13,
+        "referenceId": "rally:ui/num_current"
+      },
+      {
+        "slot": 15,
+        "referenceId": "rally:ui/num_plus_1"
+      },
+      {
+        "slot": 16,
+        "referenceId": "rally:ui/num_plus_10"
+      },
+      {
+        "slot": 26,
+        "referenceId": "rally:ui/back"
+      }
     ]
   },
   {
@@ -67,10 +168,23 @@
     "type": "CHEST",
     "size": 54,
     "name": "&dRacers: {race}",
+    "titleLocales": {
+      "ru": "&dГонщики: {race}",
+      "tr": "&dYarışçılar: {race}"
+    },
     "items": [
-      {"slot": 45, "referenceId": "rally:ui/racers_cancel"},
-      {"slot": 48, "referenceId": "rally:ui/page_prev"},
-      {"slot": 50, "referenceId": "rally:ui/page_next"}
+      {
+        "slot": 45,
+        "referenceId": "rally:ui/racers_cancel"
+      },
+      {
+        "slot": 48,
+        "referenceId": "rally:ui/page_prev"
+      },
+      {
+        "slot": 50,
+        "referenceId": "rally:ui/page_next"
+      }
     ]
   },
   {
@@ -78,8 +192,15 @@
     "type": "CHEST",
     "size": 54,
     "name": "&fRacers in {race}",
+    "titleLocales": {
+      "ru": "&fГонщики в {race}",
+      "tr": "&f{race} yarışçıları"
+    },
     "items": [
-      {"slot": 45, "referenceId": "rally:ui/racers_cancel"}
+      {
+        "slot": 45,
+        "referenceId": "rally:ui/racers_cancel"
+      }
     ]
   },
   {
@@ -87,12 +208,31 @@
     "type": "CHEST",
     "size": 54,
     "name": "&6Race Misc: {race}",
+    "titleLocales": {
+      "ru": "&6Разное: {race}",
+      "tr": "&6Çeşitli: {race}"
+    },
     "items": [
-      {"slot": 2, "referenceId": "rally:ui/block_start"},
-      {"slot": 4, "referenceId": "rally:ui/block_checkpoint"},
-      {"slot": 7, "referenceId": "rally:ui/block_finish"},
-      {"slot": 45, "referenceId": "rally:ui/back"},
-      {"slot": 49, "referenceId": "rally:ui/leaderboard"}
+      {
+        "slot": 2,
+        "referenceId": "rally:ui/block_start"
+      },
+      {
+        "slot": 4,
+        "referenceId": "rally:ui/block_checkpoint"
+      },
+      {
+        "slot": 7,
+        "referenceId": "rally:ui/block_finish"
+      },
+      {
+        "slot": 45,
+        "referenceId": "rally:ui/back"
+      },
+      {
+        "slot": 49,
+        "referenceId": "rally:ui/leaderboard"
+      }
     ]
   },
   {
@@ -100,11 +240,27 @@
     "type": "CHEST",
     "size": 54,
     "name": "&6Stats: {race}",
+    "titleLocales": {
+      "ru": "&6Статистика: {race}",
+      "tr": "&6İstatistikler: {race}"
+    },
     "items": [
-      {"slot": 49, "referenceId": "rally:ui/stats_info"},
-      {"slot": 45, "referenceId": "rally:ui/close"},
-      {"slot": 48, "referenceId": "rally:ui/page_prev"},
-      {"slot": 50, "referenceId": "rally:ui/page_next"}
+      {
+        "slot": 49,
+        "referenceId": "rally:ui/stats_info"
+      },
+      {
+        "slot": 45,
+        "referenceId": "rally:ui/close"
+      },
+      {
+        "slot": 48,
+        "referenceId": "rally:ui/page_prev"
+      },
+      {
+        "slot": 50,
+        "referenceId": "rally:ui/page_next"
+      }
     ]
   },
   {
@@ -112,10 +268,23 @@
     "type": "CHEST",
     "size": 54,
     "name": "&eBlock for {kind}: {race}",
+    "titleLocales": {
+      "ru": "&eБлок для {kind}: {race}",
+      "tr": "&e{kind} bloğu: {race}"
+    },
     "items": [
-      {"slot": 45, "referenceId": "rally:ui/racers_cancel"},
-      {"slot": 48, "referenceId": "rally:ui/page_prev"},
-      {"slot": 50, "referenceId": "rally:ui/page_next"}
+      {
+        "slot": 45,
+        "referenceId": "rally:ui/racers_cancel"
+      },
+      {
+        "slot": 48,
+        "referenceId": "rally:ui/page_prev"
+      },
+      {
+        "slot": 50,
+        "referenceId": "rally:ui/page_next"
+      }
     ]
   }
 ]

@@ -3,6 +3,8 @@ package com.rally.plugin.ui.render;
 import com.rally.core.RallyConstants;
 import com.rally.core.model.BeaconColor;
 import com.rally.core.model.RaceDefinition;
+import com.rally.plugin.runtime.Messages;
+import com.rally.plugin.runtime.Messages.Localized;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
 import com.rally.plugin.ui.UiComponents;
@@ -44,12 +46,13 @@ public final class BeaconColorRenderer implements InventoryRenderer {
     @Override
     public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         BeaconColor current = race.beaconColor();
+        var loc = messages.forPlayer(player);
         for (int slot = 0; slot < inventory.getSize(); slot++) {
             ItemStack item = inventory.getItem(slot);
             BeaconColor color = colorOf(item);
             if (color != null) {
-                ui.rename(item, messages.text(color == current ? "beacon_color_entry_selected" : "beacon_color_entry",
-                    "{color}", colorLabel(color)));
+                ui.rename(item, loc.text(color == current ? "beacon_color_entry_selected" : "beacon_color_entry",
+                    "{color}", colorLabel(loc, color)));
             }
         }
     }
@@ -72,7 +75,7 @@ public final class BeaconColorRenderer implements InventoryRenderer {
         }
     }
 
-    private String colorLabel(BeaconColor color) {
-        return messages.text("beacon_color_" + color.name().toLowerCase(Locale.ROOT));
+    private String colorLabel(Messages.Localized loc, BeaconColor color) {
+        return loc.text("beacon_color_" + color.name().toLowerCase(Locale.ROOT));
     }
 }

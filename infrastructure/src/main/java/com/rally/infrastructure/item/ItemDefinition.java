@@ -18,6 +18,10 @@ public final class ItemDefinition {
     private int amount = 1;
     private String name = null;
     private List<String> lore = new ArrayList<>();
+    /** Optional localized name overrides, keyed by locale code ({@code ru}). */
+    private Map<String, String> nameLocales = new LinkedHashMap<>();
+    /** Optional localized lore overrides, keyed by locale code. */
+    private Map<String, List<String>> loreLocales = new LinkedHashMap<>();
     private Map<String, Integer> enchants = new LinkedHashMap<>();
     private Boolean unbreakable = null;
     private List<String> flags = new ArrayList<>();
@@ -44,8 +48,16 @@ public final class ItemDefinition {
         return name;
     }
 
+    public Map<String, String> nameLocales() {
+        return nameLocales;
+    }
+
     public List<String> lore() {
         return lore;
+    }
+
+    public Map<String, List<String>> loreLocales() {
+        return loreLocales;
     }
 
     public Map<String, Integer> enchants() {

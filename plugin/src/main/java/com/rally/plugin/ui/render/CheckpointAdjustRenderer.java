@@ -35,7 +35,7 @@ public final class CheckpointAdjustRenderer implements InventoryRenderer {
     public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         ItemStack current = ui.firstByReference(inventory, "rally:ui/num_current");
         if (current != null) {
-            ui.rename(current, messages.text("checkpoint_count_current", "{count}", String.valueOf(race.checkpointCount())));
+            ui.rename(current, messages.forPlayer(player).text("checkpoint_count_current", "{count}", String.valueOf(race.checkpointCount())));
         }
     }
 }

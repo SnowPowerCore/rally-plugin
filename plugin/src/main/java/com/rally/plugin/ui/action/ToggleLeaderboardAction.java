@@ -31,7 +31,7 @@ public final class ToggleLeaderboardAction implements EditorAction {
         races.get(context.raceId()).ifPresent(race -> {
             race.setLeaderboardEnabled(!race.isLeaderboardEnabled());
             races.save(race);
-            context.player().sendMessage(messages.format(
+            context.player().sendMessage(messages.forPlayer(context.player()).format(
                 race.isLeaderboardEnabled() ? "leaderboard_on" : "leaderboard_off",
                 "{race}", race.name()));
             if (MiscRenderer.INVENTORY_ID.equals(context.holder().layoutId())) {

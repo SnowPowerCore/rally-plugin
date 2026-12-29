@@ -9,7 +9,27 @@
       "&7the start line of the race.",
       "&eCrossing this line starts the stopwatch."
     ],
-    "additionalInfo": {"editorAction": "give_marker", "markerKind": "START", "markerIndex": 0}
+    "nameLocales": {
+      "ru": "&aМаркер линии старта",
+      "tr": "&aStart çizgisi işaretçisi"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Размещайте блоки этого типа, чтобы",
+        "&7построить линию старта гонки.",
+        "&eПересечение линии запускает секундомер."
+      ],
+      "tr": [
+        "&7Bu tipteki blokları yerleştirerek",
+        "&7yarışın start çizgisini inşa edin.",
+        "&eBu çizgiyi geçmek kronometreyi başlatır."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "give_marker",
+      "markerKind": "START",
+      "markerIndex": 0
+    }
   },
   {
     "id": "rally_marker_finish",
@@ -21,7 +41,27 @@
       "&7the finish line of the race.",
       "&eCrossing this line stops the stopwatch."
     ],
-    "additionalInfo": {"editorAction": "give_marker", "markerKind": "FINISH", "markerIndex": 0}
+    "nameLocales": {
+      "ru": "&cМаркер линии финиша",
+      "tr": "&cFiniş çizgisi işaretçisi"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Размещайте блоки этого типа, чтобы",
+        "&7построить линию финиша гонки.",
+        "&eПересечение линии останавливает секундомер."
+      ],
+      "tr": [
+        "&7Bu tipteki blokları yerleştirerek",
+        "&7yarışın finiş çizgisini inşa edin.",
+        "&eBu çizgiyi geçmek kronometreyi durdurur."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "give_marker",
+      "markerKind": "FINISH",
+      "markerIndex": 0
+    }
   },
   {
     "id": "rally_marker_checkpoint",
@@ -34,64 +74,223 @@
       "&7'Checkpoint N' copies per index.",
       "&eCheckpoints must be passed in order."
     ],
-    "additionalInfo": {"editorAction": "give_marker", "markerKind": "CHECKPOINT", "markerIndex": 0}
+    "nameLocales": {
+      "ru": "&bЧекпоинт",
+      "tr": "&bKontrol noktası"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Шаблон для маркеров чекпоинтов.",
+        "&7Инвентарь «Разное» выдаёт копии",
+        "&7«Чекпоинт N» по индексу.",
+        "&eЧекпоинты проходятся по порядку."
+      ],
+      "tr": [
+        "&7Kontrol noktası işaretçileri şablonu.",
+        "&7«Çeşitli» envanteri her indeks için",
+        "&7«Kontrol noktası N» kopyası verir.",
+        "&eKontrol noktaları sırayla geçilir."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "give_marker",
+      "markerKind": "CHECKPOINT",
+      "markerIndex": 0
+    }
   },
   {
     "id": "rally_ui_rename",
     "referenceId": "rally:ui/rename",
     "material": "NAME_TAG",
     "name": "&eRename Race",
-    "lore": ["&7Click, then type the new name in chat."],
-    "additionalInfo": {"editorAction": "prompt_rename"}
+    "lore": [
+      "&7Click, then type the new name in chat."
+    ],
+    "nameLocales": {
+      "ru": "&eПереименовать гонку",
+      "tr": "&eYarışı yeniden adlandır"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Нажмите и введите новое название в чат."
+      ],
+      "tr": [
+        "&7Tıklayın, ardından yeni adı sohbete yazın."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "prompt_rename"
+    }
   },
   {
     "id": "rally_ui_checkpoints",
     "referenceId": "rally:ui/checkpoints",
     "material": "CLOCK",
     "name": "&bCheckpoints",
-    "lore": ["&7Set how many ordered checkpoints", "&7the race has."],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_checkpoint_adjust"}
+    "lore": [
+      "&7Set how many ordered checkpoints",
+      "&7the race has."
+    ],
+    "nameLocales": {
+      "ru": "&bЧекпоинты",
+      "tr": "&bKontrol noktaları"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Задайте, сколько упорядоченных",
+        "&7чекпоинтов у гонки."
+      ],
+      "tr": [
+        "&7Yarışın sıralı kontrol noktası",
+        "&7sayısını ayarlayın."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_checkpoint_adjust"
+    }
   },
   {
     "id": "rally_ui_racers",
     "referenceId": "rally:ui/racers",
     "material": "NETHER_STAR",
     "name": "&dRacers",
-    "lore": ["&7Add or remove racers from", "&7the online player list."],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_racers"}
+    "lore": [
+      "&7Add or remove racers from",
+      "&7the online player list."
+    ],
+    "nameLocales": {
+      "ru": "&dГонщики",
+      "tr": "&dYarışçılar"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Добавляйте и убирайте гонщиков",
+        "&7из списка игроков онлайн."
+      ],
+      "tr": [
+        "&7Çevrimiçi oyuncu listesinden",
+        "&7yarışçı ekle veya çıkar."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_racers"
+    }
   },
   {
     "id": "rally_ui_racers_list",
     "referenceId": "rally:ui/racers_list",
     "material": "BOOK",
     "name": "&fRacers List",
-    "lore": ["&7Shows who is added to the race."],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_racers_added"}
+    "lore": [
+      "&7Shows who is added to the race."
+    ],
+    "nameLocales": {
+      "ru": "&fСписок гонщиков",
+      "tr": "&fYarışçı listesi"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Показывает, кто добавлен в гонку."
+      ],
+      "tr": [
+        "&7Yarışa eklenenleri gösterir."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_racers_added"
+    }
   },
   {
     "id": "rally_ui_capture",
     "referenceId": "rally:ui/capture",
     "material": "FEATHER",
     "name": "&bCapture Area (Y)",
-    "lore": ["&70 = step on the marker block.", "&7Above 0 = also capture passes",
-      "&7up to N blocks above/below the", "&7marker (jumping, water, bridges)."],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_capture_adjust"}
+    "lore": [
+      "&70 = step on the marker block.",
+      "&7Above 0 = also capture passes",
+      "&7up to N blocks above/below the",
+      "&7marker (jumping, water, bridges)."
+    ],
+    "nameLocales": {
+      "ru": "&bЗона захвата (Y)",
+      "tr": "&bYakalama Alanı (Y)"
+    },
+    "loreLocales": {
+      "ru": [
+        "&70 = встать на блок-маркер.",
+        "&7Выше 0 = засчитывать и проходы",
+        "&7до N блоков выше/ниже маркера",
+        "&7(прыжки, вода, мосты)."
+      ],
+      "tr": [
+        "&70 = işaretçi bloğuna bas.",
+        "&70 üstü = işaretçinin N blok",
+        "&7üstündeki/altındaki geçişler de",
+        "&7sayılır (zıplama, su, köprü)."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_capture_adjust"
+    }
   },
   {
     "id": "rally_ui_clear_racers",
     "referenceId": "rally:ui/clear_racers",
     "material": "LAVA_BUCKET",
     "name": "&cRemove All Racers",
-    "lore": ["&7Removes every racer added", "&7to this race."],
-    "additionalInfo": {"editorAction": "clear_racers"}
+    "lore": [
+      "&7Removes every racer added",
+      "&7to this race."
+    ],
+    "nameLocales": {
+      "ru": "&cУбрать всех гонщиков",
+      "tr": "&cTüm yarışçıları çıkar"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Убирает всех гонщиков,",
+        "&7добавленных в эту гонку."
+      ],
+      "tr": [
+        "&7Bu yarışa eklenen tüm",
+        "&7yarışçıları kaldırır."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "clear_racers"
+    }
   },
   {
     "id": "rally_ui_misc",
     "referenceId": "rally:ui/misc",
     "material": "CHEST",
     "name": "&6Race Misc",
-    "lore": ["&7Technical blocks: start line, finish", "&7line and checkpoint markers."],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_misc"}
+    "lore": [
+      "&7Technical blocks: start line, finish",
+      "&7line and checkpoint markers."
+    ],
+    "nameLocales": {
+      "ru": "&6Разное",
+      "tr": "&6Çeşitli"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Технические блоки: линия старта,",
+        "&7линия финиша и чекпоинты."
+      ],
+      "tr": [
+        "&7Teknik bloklar: start çizgisi,",
+        "&7finiş çizgisi ve kontrol noktaları."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_misc"
+    }
   },
   {
     "id": "rally_ui_beacon_color",
@@ -104,156 +303,433 @@
       "&7to reach next.",
       "&eExactly one marker is lit per racer."
     ],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_beacon_color"}
+    "nameLocales": {
+      "ru": "&bМаяк",
+      "tr": "&bDeniz Feneri Işığı"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Выберите цвет луча, отмечающего",
+        "&7следующий чекпоинт (или финиш),",
+        "&7до которого гонщику нужно дойти.",
+        "&eУ каждого гонщика горит один маркер."
+      ],
+      "tr": [
+        "&7Yarışçının sıradaki kontrol",
+        "&7noktasını (veya finişi) işaretleyen",
+        "&7ışık rengini seç.",
+        "&eYarışçı başına yalnızca bir işaretçi yanar."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_beacon_color"
+    }
+  },
+  {
+    "id": "rally_ui_concurrent",
+    "referenceId": "rally:ui/concurrent",
+    "material": "HOPPER",
+    "name": "&6Concurrent Runs",
+    "lore": [
+      "&7Allow racers to start a run while",
+      "&7another racer has not finished yet."
+    ],
+    "nameLocales": {
+      "ru": "&6Одновременные заезды",
+      "tr": "&6Eşzamanlı turlar"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Разрешить гонщикам начинать заезд,",
+        "&7пока предыдущий ещё не завершён."
+      ],
+      "tr": [
+        "&7Başka bir yarışçı bitirmeden",
+        "&7tur başlatmaya izin ver."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "toggle_concurrent"
+    }
   },
   {
     "id": "rally_ui_beacon_off",
     "referenceId": "rally:ui/beacon_color_off",
     "material": "STRUCTURE_VOID",
     "name": "&8Beacon off",
-    "lore": ["&7No beacon beams are shown", "&7for this race. (default)"],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "OFF"}
+    "lore": [
+      "&7No beacon beams are shown",
+      "&7for this race. (default)"
+    ],
+    "nameLocales": {
+      "ru": "&8Без маяка",
+      "tr": "&8Deniz feneri kapalı"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Лучи маяков не показываются",
+        "&7в этой гонке. (по умолчанию)"
+      ],
+      "tr": [
+        "&7Bu yarış için deniz feneri",
+        "&7ışıkları gösterilmez. (varsayılan)"
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "OFF"
+    }
   },
   {
     "id": "rally_ui_beacon_gray",
     "referenceId": "rally:ui/beacon_color_gray",
     "material": "GRAY_DYE",
     "name": "&fGray beacon",
-    "lore": ["&7Beam color #808080 — the vanilla", "&7'running test' beam."],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "GRAY"}
+    "lore": [
+      "&7Beam color #808080 — the vanilla",
+      "&7'running test' beam."
+    ],
+    "nameLocales": {
+      "ru": "&fСерый маяк",
+      "tr": "&fGri deniz feneri"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Цвет луча #808080 — ванильный",
+        "&7луч «идущего теста»."
+      ],
+      "tr": [
+        "&7Işık rengi #808080 — vanilya",
+        "&7\"çalışan test\" ışığı."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "GRAY"
+    }
   },
   {
     "id": "rally_ui_beacon_green",
     "referenceId": "rally:ui/beacon_color_green",
     "material": "LIME_DYE",
     "name": "&aGreen beacon",
-    "lore": ["&7Beam color #00ff00 — the vanilla", "&7'finished test' beam."],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "GREEN"}
+    "lore": [
+      "&7Beam color #00ff00 — the vanilla",
+      "&7'finished test' beam."
+    ],
+    "nameLocales": {
+      "ru": "&aЗелёный маяк",
+      "tr": "&aYeşil deniz feneri"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Цвет луча #00ff00 — ванильный",
+        "&7луч «успешного теста»."
+      ],
+      "tr": [
+        "&7Işık rengi #00ff00 — vanilya",
+        "&7\"başarılı test\" ışığı."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "GREEN"
+    }
   },
   {
     "id": "rally_ui_beacon_red",
     "referenceId": "rally:ui/beacon_color_red",
     "material": "RED_DYE",
     "name": "&cRed beacon",
-    "lore": ["&7Beam color #ff0000 — the vanilla", "&7'failed test' beam."],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "RED"}
+    "lore": [
+      "&7Beam color #ff0000 — the vanilla",
+      "&7'failed test' beam."
+    ],
+    "nameLocales": {
+      "ru": "&cКрасный маяк",
+      "tr": "&cKırmızı deniz feneri"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Цвет луча #ff0000 — ванильный",
+        "&7луч «проваленного теста»."
+      ],
+      "tr": [
+        "&7Işık rengi #ff0000 — vanilya",
+        "&7\"başarısız test\" ışığı."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "RED"
+    }
   },
   {
     "id": "rally_ui_stage",
     "referenceId": "rally:ui/stage",
     "material": "LIME_DYE",
     "name": "&aStage",
-    "lore": ["&7Switch the race stage:", "&7Setup / Ready / Running / Ended."],
-    "additionalInfo": {"editorAction": "stage_switch"}
+    "lore": [
+      "&7Switch the race stage:",
+      "&7Setup / Ready / Running / Ended."
+    ],
+    "nameLocales": {
+      "ru": "&aСтадия",
+      "tr": "&aAşama"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Переключите стадию гонки:",
+        "&7Настройка / Готова / Идёт / Завершена."
+      ],
+      "tr": [
+        "&7Yarış aşamasını değiştir:",
+        "&7Kurulum / Hazır / Yarışta / Bitti."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "stage_switch"
+    }
   },
   {
     "id": "rally_ui_block_start",
     "referenceId": "rally:ui/block_start",
     "material": "COMPASS",
     "name": "&eStart block type",
-    "lore": ["&7Pick the block used for the", "&7start line of this race."],
-    "additionalInfo": {"editorAction": "open_blocks", "blockKind": "START"}
+    "lore": [
+      "&7Pick the block used for the",
+      "&7start line of this race."
+    ],
+    "nameLocales": {
+      "ru": "&eБлок линии старта",
+      "tr": "&eStart bloğu tipi"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Выберите блок для линии",
+        "&7старта этой гонки."
+      ],
+      "tr": [
+        "&7Bu yarışın start çizgisi",
+        "&7için kullanılacak bloğu seçin."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_blocks",
+      "blockKind": "START"
+    }
   },
   {
     "id": "rally_ui_block_finish",
     "referenceId": "rally:ui/block_finish",
     "material": "TARGET",
     "name": "&eFinish block type",
-    "lore": ["&7Pick the block used for the", "&7finish line of this race."],
-    "additionalInfo": {"editorAction": "open_blocks", "blockKind": "FINISH"}
+    "lore": [
+      "&7Pick the block used for the",
+      "&7finish line of this race."
+    ],
+    "nameLocales": {
+      "ru": "&eБлок линии финиша",
+      "tr": "&eFiniş bloğu tipi"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Выберите блок для линии",
+        "&7финиша этой гонки."
+      ],
+      "tr": [
+        "&7Bu yarışın finiş çizgisi",
+        "&7için kullanılacak bloğu seçin."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_blocks",
+      "blockKind": "FINISH"
+    }
   },
   {
     "id": "rally_ui_block_checkpoint",
     "referenceId": "rally:ui/block_checkpoint",
     "material": "LANTERN",
     "name": "&eCheckpoint block type",
-    "lore": ["&7Pick the block used for all", "&7checkpoints of this race."],
-    "additionalInfo": {"editorAction": "open_blocks", "blockKind": "CHECKPOINT"}
+    "lore": [
+      "&7Pick the block used for all",
+      "&7checkpoints of this race."
+    ],
+    "nameLocales": {
+      "ru": "&eБлок чекпоинтов",
+      "tr": "&eKontrol noktası bloğu tipi"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Выберите блок для всех",
+        "&7чекпоинтов этой гонки."
+      ],
+      "tr": [
+        "&7Bu yarışın tüm kontrol",
+        "&7noktaları için bloğu seçin."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "open_blocks",
+      "blockKind": "CHECKPOINT"
+    }
   },
   {
     "id": "rally_ui_stats_info",
     "referenceId": "rally:ui/stats_info",
     "material": "PAPER",
     "name": "&6Race Stats",
-    "additionalInfo": {"editorAction": "noop"}
+    "nameLocales": {
+      "ru": "&6Статистика гонки",
+      "tr": "&6Yarış İstatistikleri"
+    },
+    "additionalInfo": {
+      "editorAction": "noop"
+    }
   },
   {
     "id": "rally_ui_leaderboard",
     "referenceId": "rally:ui/leaderboard",
     "material": "GOLD_INGOT",
     "name": "&6Leaderboard",
-    "lore": ["&7Click to enable or disable the", "&7leaderboard of the race."],
-    "additionalInfo": {"editorAction": "toggle_leaderboard"}
+    "lore": [
+      "&7Click to enable or disable the",
+      "&7leaderboard of the race."
+    ],
+    "nameLocales": {
+      "ru": "&6Таблица лидеров",
+      "tr": "&6Liderlik tablosu"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Нажмите, чтобы включить или",
+        "&7выключить таблицу лидеров."
+      ],
+      "tr": [
+        "&7Yarışın liderlik tablosunu",
+        "&7açmak/kapatmak için tıklayın."
+      ]
+    },
+    "additionalInfo": {
+      "editorAction": "toggle_leaderboard"
+    }
   },
   {
     "id": "rally_ui_back",
     "referenceId": "rally:ui/back",
     "material": "ARROW",
     "name": "&cBack",
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_setup"}
+    "nameLocales": {
+      "ru": "&cНазад",
+      "tr": "&cGeri"
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_setup"
+    }
   },
   {
     "id": "rally_ui_close",
     "referenceId": "rally:ui/close",
     "material": "BARRIER",
     "name": "&cClose",
-    "additionalInfo": {"editorAction": "close"}
+    "nameLocales": {
+      "ru": "&cЗакрыть",
+      "tr": "&cKapat"
+    },
+    "additionalInfo": {
+      "editorAction": "close"
+    }
   },
   {
     "id": "rally_ui_num_minus_10",
     "referenceId": "rally:ui/num_minus_10",
     "material": "RED_WOOL",
     "name": "&c-10",
-    "additionalInfo": {"editorAction": "num_minus_10"}
+    "additionalInfo": {
+      "editorAction": "num_minus_10"
+    }
   },
   {
     "id": "rally_ui_num_minus_1",
     "referenceId": "rally:ui/num_minus_1",
     "material": "RED_WOOL",
     "name": "&c-1",
-    "additionalInfo": {"editorAction": "num_minus_1"}
+    "additionalInfo": {
+      "editorAction": "num_minus_1"
+    }
   },
   {
     "id": "rally_ui_num_current",
     "referenceId": "rally:ui/num_current",
     "material": "PAPER",
     "name": "&eCurrent",
-    "additionalInfo": {"editorAction": "noop"}
+    "nameLocales": {
+      "ru": "&eТекущее",
+      "tr": "&eGeçerli"
+    },
+    "additionalInfo": {
+      "editorAction": "noop"
+    }
   },
   {
     "id": "rally_ui_num_plus_1",
     "referenceId": "rally:ui/num_plus_1",
     "material": "LIME_WOOL",
     "name": "&a+1",
-    "additionalInfo": {"editorAction": "num_plus_1"}
+    "additionalInfo": {
+      "editorAction": "num_plus_1"
+    }
   },
   {
     "id": "rally_ui_num_plus_10",
     "referenceId": "rally:ui/num_plus_10",
     "material": "LIME_WOOL",
     "name": "&a+10",
-    "additionalInfo": {"editorAction": "num_plus_10"}
+    "additionalInfo": {
+      "editorAction": "num_plus_10"
+    }
   },
   {
     "id": "rally_ui_page_prev",
     "referenceId": "rally:ui/page_prev",
     "material": "SPECTRAL_ARROW",
     "name": "&ePrevious page",
-    "additionalInfo": {"editorAction": "page_prev"}
+    "nameLocales": {
+      "ru": "&eПредыдущая страница",
+      "tr": "&eÖnceki sayfa"
+    },
+    "additionalInfo": {
+      "editorAction": "page_prev"
+    }
   },
   {
     "id": "rally_ui_page_next",
     "referenceId": "rally:ui/page_next",
     "material": "SPECTRAL_ARROW",
     "name": "&eNext page",
-    "additionalInfo": {"editorAction": "page_next"}
+    "nameLocales": {
+      "ru": "&eСледующая страница",
+      "tr": "&eSonraki sayfa"
+    },
+    "additionalInfo": {
+      "editorAction": "page_next"
+    }
   },
   {
     "id": "rally_ui_racers_cancel",
     "referenceId": "rally:ui/racers_cancel",
     "material": "ARROW",
     "name": "&cBack",
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_setup"}
+    "nameLocales": {
+      "ru": "&cНазад",
+      "tr": "&cGeri"
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_setup"
+    }
   }
 ]
-

@@ -23,22 +23,23 @@ public final class DeleteRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 2) {
-            sender.sendMessage(messages.format("usage_delete"));
+            sender.sendMessage(loc.format("usage_delete"));
             return true;
         }
         String id = RaceManager.normalize(args[1]);
         var race = races.get(id).orElse(null);
         if (race == null) {
-            sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
+            sender.sendMessage(loc.format("race_not_found", "{race}", args[1]));
             return true;
         }
         if (!RaceAccess.canManage(race, sender)) {
             return RaceAccess.deny(player, messages, race);
         }
         sender.sendMessage(races.delete(id)
-            ? messages.format("race_deleted", "{race}", id)
-            : messages.format("race_not_found", "{race}", args[1]));
+            ? loc.format("race_deleted", "{race}", id)
+            : loc.format("race_not_found", "{race}", args[1]));
         return true;
     }
 

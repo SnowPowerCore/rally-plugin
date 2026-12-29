@@ -8,6 +8,7 @@ import com.rally.infrastructure.item.meta.ItemMetaApplier;
 import com.rally.infrastructure.item.meta.LeatherArmorMetaApplier;
 import com.rally.infrastructure.item.meta.SkullMetaApplier;
 import com.rally.infrastructure.parse.ColorCodes;
+import com.rally.infrastructure.parse.Locales;
 import com.rally.infrastructure.parse.Materials;
 import com.rally.infrastructure.storage.JsonStore;
 import jakarta.inject.Inject;
@@ -42,6 +43,8 @@ public final class ItemRegistry {
     }.getType();
 
     private final Map<String, ItemStack> byReferenceId = new LinkedHashMap<>();
+    /** Localized builds per referenceId per locale, filled on demand. */
+    private final Map<String, Map<String, ItemStack>> localizedByReferenceId = new LinkedHashMap<>();
     private final Map<String, ItemDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, ItemMetaApplier> metaAppliers;
     private final JsonStore json;
@@ -105,11 +108,45 @@ public final class ItemRegistry {
         return cached == null ? Optional.empty() : Optional.of(cached.clone());
     }
 
+    /**
+     * Locale-aware variant: name/lore/title overrides from the item's
+     * {@code nameLocales}/{@code loreLocales} for the locale; English (the
+     * base fields) whenever the locale has no override. Built lazily, cached
+     * per locale, clones handed out like everywhere else.
+     */
+    public Optional<ItemStack> create(String referenceId, String locale) {
+        if (locale == null || locale.isBlank() || "en".equals(locale)) {
+            return create(referenceId);
+        }
+        String ref = referenceId == null ? "" : referenceId.trim();
+        if (ref.isBlank()) {
+            return Optional.empty();
+        }
+        Map<String, ItemStack> byLocale = localizedByReferenceId.computeIfAbsent(ref, k -> new LinkedHashMap<>());
+        ItemStack cached = byLocale.get(locale);
+        if (cached != null) {
+            return Optional.of(cached.clone());
+        }
+        ItemDefinition def = definitions.get(ref);
+        if (def == null) {
+            return Optional.empty();
+        }
+        String name = Locales.pick(def.nameLocales(), locale, def.name());
+        List<String> lore = Locales.pickList(def.loreLocales(), locale, def.lore());
+        Optional<ItemStack> built = build(def, name, lore);
+        built.ifPresent(stack -> byLocale.put(locale, stack));
+        return built.map(ItemStack::clone);
+    }
+
     public Optional<ItemDefinition> definition(String referenceId) {
         return Optional.ofNullable(definitions.get(referenceId));
     }
 
     private Optional<ItemStack> build(ItemDefinition def) {
+        return build(def, def.name(), def.lore());
+    }
+
+    private Optional<ItemStack> build(ItemDefinition def, String name, List<String> lore) {
         Optional<Material> material = Materials.material(def.material());
         if (material.isEmpty()) {
             logger.warning("Item '" + def.referenceId() + "' has unknown material '" + def.material() + "'");
@@ -123,20 +160,20 @@ public final class ItemRegistry {
             return Optional.empty();
         }
 
-        if (def.name() != null && !def.name().isEmpty()) {
-            meta.displayName(ColorCodes.component(def.name()));
+        if (name != null && !name.isEmpty()) {
+            meta.displayName(ColorCodes.component(name));
         }
-        if (!def.lore().isEmpty()) {
-            List<net.kyori.adventure.text.Component> lore = new ArrayList<>();
-            for (String line : def.lore()) {
-                lore.add(ColorCodes.component(line));
+        if (!lore.isEmpty()) {
+            List<net.kyori.adventure.text.Component> loreComponents = new ArrayList<>();
+            for (String line : lore) {
+                loreComponents.add(ColorCodes.component(line));
             }
-            meta.lore(lore);
+            meta.lore(loreComponents);
         }
-        def.enchants().forEach((name, level) ->
-            Materials.enchant(name).ifPresentOrElse(
+        def.enchants().forEach((enchantName, level) ->
+            Materials.enchant(enchantName).ifPresentOrElse(
                 enchantment -> meta.addEnchant(enchantment, level, true),
-                () -> logger.warning("Item '" + def.referenceId() + "': unknown enchant '" + name + "'")
+                () -> logger.warning("Item '" + def.referenceId() + "': unknown enchant '" + enchantName + "'")
             ));
         for (String flag : def.flags()) {
             try {

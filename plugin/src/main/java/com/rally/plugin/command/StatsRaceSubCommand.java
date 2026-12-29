@@ -27,13 +27,14 @@ public final class StatsRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 2) {
-            sender.sendMessage(messages.format("usage_stats"));
+            sender.sendMessage(loc.format("usage_stats"));
             return true;
         }
         races.get(args[1]).ifPresentOrElse(
             race -> ui.open(player, StatsRenderer.INVENTORY_ID, race.id(), 0),
-            () -> sender.sendMessage(messages.format("race_not_found", "{race}", args[1])));
+            () -> sender.sendMessage(loc.format("race_not_found", "{race}", args[1])));
         return true;
     }
 

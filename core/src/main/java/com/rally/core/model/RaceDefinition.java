@@ -34,6 +34,8 @@ public final class RaceDefinition {
     private final Map<String, String> markerMaterials = new LinkedHashMap<>();
     /** Beam color of the lit checkpoint/finish markers; see {@link BeaconColor}. */
     private BeaconColor beaconColor = BeaconColor.OFF;
+    /** Whether a racer may start a run while another run is still active. */
+    private boolean concurrentRuns = true;
     /** Creator of the race; null on legacy races (manageable by anyone). */
     private UUID ownerUuid;
     /** Display name of {@link #ownerUuid} at creation time. */
@@ -103,6 +105,14 @@ public final class RaceDefinition {
 
     public void setBeaconColor(BeaconColor beaconColor) {
         this.beaconColor = beaconColor == null ? BeaconColor.OFF : beaconColor;
+    }
+
+    public boolean allowsConcurrentRuns() {
+        return concurrentRuns;
+    }
+
+    public void setConcurrentRuns(boolean concurrentRuns) {
+        this.concurrentRuns = concurrentRuns;
     }
 
     /** Registers the creator as the race owner (immutable afterwards). */

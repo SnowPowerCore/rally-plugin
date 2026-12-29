@@ -119,6 +119,16 @@ public final class RaceRunService {
         if (run != null && !run.isFinished()) {
             return; // already running — re-crossing the start line is ignored
         }
+        // Configured via the Race Setup inventory: when concurrent runs are
+        // disallowed, a racer must wait until every active run is finished.
+        if (!race.allowsConcurrentRuns() && !runsByRace.getOrDefault(race.id(), Map.of()).isEmpty()) {
+            Player waiting = Bukkit.getPlayer(racerId);
+            if (waiting != null) {
+                waiting.sendMessage(messages.forPlayer(waiting)
+                    .format("run_blocked", "{race}", race.name()));
+            }
+            return;
+        }
         // Crossing the start line before "GO!" starts the run with a penalty
         // that sticks to all of the racer's runs in this start→stop cycle
         // (movement is never blocked).
@@ -282,18 +292,17 @@ public final class RaceRunService {
 
     /**
      * Run events reach only the race's registered racers — never the whole
-     * server. The message is resolved once and sent to each online racer.
+     * server. Each racer receives the message in their own client language.
      */
     private void broadcast(RaceDefinition race, String key, String... placeholders) {
         String[] args = new String[placeholders.length + 2];
         args[0] = "{race}";
         args[1] = race.name();
         System.arraycopy(placeholders, 0, args, 2, placeholders.length);
-        Component message = messages.format(key, args);
         for (RacerEntry racer : race.racers()) {
             Player player = Bukkit.getPlayer(racer.playerId());
             if (player != null) {
-                player.sendMessage(message);
+                player.sendMessage(messages.forPlayer(player).format(key, args));
             }
         }
     }

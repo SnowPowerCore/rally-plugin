@@ -2,6 +2,7 @@ package com.rally.plugin.ui;
 
 import com.google.gson.JsonObject;
 import com.rally.core.RallyConstants;
+import com.rally.core.model.MarkerKind;
 import com.rally.core.model.RaceDefinition;
 import com.rally.infrastructure.item.ItemDefinition;
 import com.rally.infrastructure.item.ItemRegistry;
@@ -9,6 +10,7 @@ import com.rally.infrastructure.inv.InventoryDefinition;
 import com.rally.infrastructure.inv.InvSlot;
 import com.rally.infrastructure.inv.InventoryLoader;
 import com.rally.infrastructure.parse.ColorCodes;
+import com.rally.infrastructure.parse.Locales;
 import com.rally.plugin.runtime.place.MarkerCodec;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -36,16 +38,19 @@ public final class RaceUiService {
     private final InventoryLoader inventories;
     private final ItemRegistry items;
     private final com.rally.plugin.runtime.RaceManager races;
+    private final com.rally.plugin.runtime.Messages messages;
     private final Map<String, InventoryRenderer> renderers;
 
     @Inject
     public RaceUiService(InventoryLoader inventories,
                          ItemRegistry items,
                          com.rally.plugin.runtime.RaceManager races,
+                         com.rally.plugin.runtime.Messages messages,
                          Set<InventoryRenderer> rendererSet) {
         this.inventories = inventories;
         this.items = items;
         this.races = races;
+        this.messages = messages;
         this.renderers = rendererSet.stream()
             .collect(Collectors.toMap(InventoryRenderer::inventoryId, Function.identity()));
     }
@@ -62,15 +67,26 @@ public final class RaceUiService {
         }
 
         RaceEditorHolder holder = new RaceEditorHolder(layoutId, race.id(), page, arg);
-        String title = layout.name()
+        String locale = messages.localeOf(player);
+        // Localized title with dynamic placeholders; stage/kind names localized too.
+        String titleRaw = Locales.pick(layout.titleLocales(), locale, layout.name());
+        String kindArg = arg == null ? "" : arg;
+        if (arg != null) {
+            try {
+                kindArg = messages.kind(locale, MarkerKind.valueOf(arg));
+            } catch (IllegalArgumentException ignored) {
+                // not a marker kind — keep the raw argument
+            }
+        }
+        String title = titleRaw
             .replace("{race}", race.name())
-            .replace("{stage}", race.stage().name())
-            .replace("{kind}", arg == null ? "" : arg);
+            .replace("{stage}", messages.stage(locale, race.stage()))
+            .replace("{kind}", kindArg);
         Inventory inventory = Bukkit.createInventory(holder, layout.size(), ColorCodes.component(title));
         holder.setInventory(inventory);
 
         for (InvSlot slot : layout.items()) {
-            items.create(slot.referenceId()).ifPresent(stack ->
+            items.create(slot.referenceId(), locale).ifPresent(stack ->
                 inventory.setItem(slot.slot(), decorated(stack, race)));
         }
 

@@ -9,6 +9,7 @@ import com.rally.plugin.runtime.place.MarkerCodec;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.bukkit.Material;
+import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
@@ -52,23 +53,24 @@ public final class UiComponents {
     }
 
     /** Display label for a marker handout ("Checkpoint N" / start / finish). */
-    public String markerLabel(MarkerKind kind, int index) {
+    public String markerLabel(Messages.Localized loc, MarkerKind kind, int index) {
         return kind == MarkerKind.CHECKPOINT
-            ? messages.text("checkpoint_item_name", "{index}", String.valueOf(index + 1))
-            : messages.text(kind == MarkerKind.START ? "marker_start_label" : "marker_finish_label");
+            ? loc.text("checkpoint_item_name", "{index}", String.valueOf(index + 1))
+            : loc.text(kind == MarkerKind.START ? "marker_start_label" : "marker_finish_label");
     }
 
     /** Handout item for one marker line, built from the race's block material. */
-    public Optional<ItemStack> buildMarkerItem(RaceDefinition race, MarkerKind kind, int index) {
+    public Optional<ItemStack> buildMarkerItem(Player player, RaceDefinition race, MarkerKind kind, int index) {
         Material material = com.rally.infrastructure.parse.Materials.material(race.markerMaterial(kind)).orElse(null);
         if (material == null) {
             return Optional.empty();
         }
+        Messages.Localized loc = messages.forPlayer(player);
         ItemStack item = new ItemStack(material);
         item.editMeta(meta -> {
-            meta.displayName(ColorCodes.component(markerLabel(kind, index)));
+            meta.displayName(ColorCodes.component(markerLabel(loc, kind, index)));
             meta.lore(java.util.List.of(ColorCodes.component(
-                messages.text("marker_item_lore", "{race}", race.name()))));
+                loc.text("marker_item_lore", "{race}", race.name()))));
             MarkerCodec.stampItem(meta, race.id(), kind, index);
             meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
                 PersistentDataType.STRING, "give_marker");

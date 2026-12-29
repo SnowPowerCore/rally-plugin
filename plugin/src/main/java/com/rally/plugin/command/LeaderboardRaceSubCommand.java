@@ -26,13 +26,14 @@ public final class LeaderboardRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 2) {
-            sender.sendMessage(messages.format("usage_leaderboard"));
+            sender.sendMessage(loc.format("usage_leaderboard"));
             return true;
         }
         var race = races.get(args[1]).orElse(null);
         if (race == null) {
-            sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
+            sender.sendMessage(loc.format("race_not_found", "{race}", args[1]));
             return true;
         }
         if (!RaceAccess.canManage(race, sender)) {
@@ -44,13 +45,13 @@ public final class LeaderboardRaceSubCommand extends RallySubCommand {
             if (mode.equals("on") || mode.equals("off")) {
                 race.setLeaderboardEnabled(mode.equals("on"));
                 races.save(race);
-                sender.sendMessage(messages.format(mode.equals("on") ? "leaderboard_on" : "leaderboard_off",
+                sender.sendMessage(loc.format(mode.equals("on") ? "leaderboard_on" : "leaderboard_off",
                     "{race}", race.name()));
             } else {
-                sender.sendMessage(messages.format("usage_leaderboard"));
+                sender.sendMessage(loc.format("usage_leaderboard"));
             }
         }
-        sender.sendMessage(messages.format("leaderboard_stats_hint", "{race}", race.name()));
+        sender.sendMessage(loc.format("leaderboard_stats_hint", "{race}", race.name()));
         return true;
     }
 

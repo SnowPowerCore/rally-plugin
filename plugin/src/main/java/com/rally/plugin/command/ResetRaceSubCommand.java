@@ -29,14 +29,15 @@ public final class ResetRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 2) {
-            sender.sendMessage(messages.format("usage_reset"));
+            sender.sendMessage(loc.format("usage_reset"));
             return true;
         }
         String id = RaceManager.normalize(args[1]);
         var race = races.get(id).orElse(null);
         if (race == null) {
-            sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
+            sender.sendMessage(loc.format("race_not_found", "{race}", args[1]));
             return true;
         }
         if (!RaceAccess.canManage(race, sender)) {
@@ -44,7 +45,7 @@ public final class ResetRaceSubCommand extends RallySubCommand {
         }
         runs.clearRace(id);
         results.save(id, java.util.List.of());
-        sender.sendMessage(messages.format("results_cleared", "{race}", id));
+        sender.sendMessage(loc.format("results_cleared", "{race}", id));
         return true;
     }
 

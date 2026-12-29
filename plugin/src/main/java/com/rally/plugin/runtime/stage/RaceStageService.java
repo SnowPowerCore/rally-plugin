@@ -48,13 +48,14 @@ public final class RaceStageService {
         this.beacons = beacons;
     }
 
-    /** Validation errors for leaving SETUP; null when ready. */
-    public String validateForReady(RaceDefinition race) {
+    /** Validation errors for leaving SETUP, in the actor's language; null when ready. */
+    public String validateForReady(Player actor, RaceDefinition race) {
+        var loc = messages.forPlayer(actor);
         if (!race.hasStartAndFinish()) {
-            return messages.text("stage_error_missing_lines");
+            return loc.text("stage_error_missing_lines");
         }
         if (race.racers().isEmpty()) {
-            return messages.text("stage_error_no_racers");
+            return loc.text("stage_error_no_racers");
         }
         return null;
     }
@@ -68,10 +69,11 @@ public final class RaceStageService {
             return false;
         }
         if (race.stage() == RaceStage.SETUP) {
-            String error = validateForReady(race);
+            String error = validateForReady(actor, race);
             if (error != null) {
                 if (actor != null) {
-                    actor.sendMessage(messages.format("stage_not_ready", "{reason}", error));
+                    actor.sendMessage(messages.forPlayer(actor)
+                        .format("stage_not_ready", "{reason}", error));
                 }
                 return false;
             }
@@ -88,8 +90,8 @@ public final class RaceStageService {
         RaceDefinition race = races.get(raceId).orElse(null);
         if (race == null || race.stage() != RaceStage.READY) {
             if (actor != null && race != null) {
-                actor.sendMessage(messages.format("stage_wrong_state",
-                    "{race}", race.name(), "{stage}", race.stage().name()));
+                actor.sendMessage(messages.forPlayer(actor).format("stage_wrong_state",
+                    "{race}", race.name(), "{stage}", messages.stage(messages.localeOf(actor), race.stage())));
             }
             return false;
         }
@@ -97,7 +99,7 @@ public final class RaceStageService {
             // Atomic single-RUNNING-slot rule: another race holds the slot.
             RaceDefinition other = races.runningRace();
             if (actor != null) {
-                actor.sendMessage(messages.format("race_already_running",
+                actor.sendMessage(messages.forPlayer(actor).format("race_already_running",
                     "{race}", race.name(),
                     "{other}", other == null ? "?" : other.name()));
             }
@@ -134,7 +136,7 @@ public final class RaceStageService {
         race.setStage(RaceStage.SETUP);
         races.save(race);
         if (actor != null) {
-            actor.sendMessage(messages.format("stage_setup", "{race}", race.name()));
+            actor.sendMessage(messages.forPlayer(actor).format("stage_setup", "{race}", race.name()));
         }
         return true;
     }
@@ -153,13 +155,12 @@ public final class RaceStageService {
         runs.flushRaceAsync(race.id());
     }
 
-    /** Stage changes reach only the race's registered racers. */
+    /** Stage changes reach only the race's registered racers, in their own language. */
     private void broadcastStage(RaceDefinition race, String key) {
-        Component message = messages.format(key, "{race}", race.name());
         for (RacerEntry racer : race.racers()) {
             Player player = Bukkit.getPlayer(racer.playerId());
             if (player != null) {
-                player.sendMessage(message);
+                player.sendMessage(messages.forPlayer(player).format(key, "{race}", race.name()));
             }
         }
     }

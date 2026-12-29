@@ -76,13 +76,11 @@ public final class StartCountdownService {
                     // clears it, and the false starters must not see "GO!".
                     Set<UUID> started = startedByRace.get(race.id());
                     cancelCountdown(race.id());
-                    broadcastTitle(race, started, Component.text("GO!"),
-                        Component.text(race.name() + " has started!",
-                            net.kyori.adventure.text.format.NamedTextColor.GREEN));
+                    broadcastTitle(race, started, Component.text("GO!"), "countdown_go_subtitle");
                     return;
                 }
                 broadcastTitle(race, startedByRace.get(race.id()),
-                    Component.text(String.valueOf(secondsLeft)), subtitle(race));
+                    Component.text(String.valueOf(secondsLeft)), "countdown_subtitle");
                 secondsLeft--;
             }
         }, 0L, 20L);
@@ -90,10 +88,6 @@ public final class StartCountdownService {
         if (previous != null) {
             previous.cancel();
         }
-    }
-
-    private net.kyori.adventure.text.Component subtitle(RaceDefinition race) {
-        return messages.format("countdown_subtitle", "{race}", race.name());
     }
 
     /** Compensation: cancel the race's countdown without waiting for "GO". */
@@ -117,19 +111,22 @@ public final class StartCountdownService {
     }
 
     /** Titles reach only the race's registered racers, minus the skip set
-     * (racers who already crossed the start line during a start countdown). */
+     * (racers who already crossed the start line during a start countdown);
+     * the subtitle is resolved per racer in their own client language. */
     private void broadcastTitle(RaceDefinition race, Set<UUID> started,
-                                Component main, Component subtitle) {
-        Title title = Title.title(main, subtitle,
-            Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(900), Duration.ofMillis(200)));
+                                Component main, String subtitleKey) {
         for (RacerEntry racer : race.racers()) {
             if (started != null && started.contains(racer.playerId())) {
                 continue;
             }
             Player player = Bukkit.getPlayer(racer.playerId());
-            if (player != null) {
-                player.showTitle(title);
+            if (player == null) {
+                continue;
             }
+            var loc = messages.forPlayer(player);
+            Title title = Title.title(main, loc.format(subtitleKey, "{race}", race.name()),
+                Title.Times.times(Duration.ofMillis(100), Duration.ofMillis(900), Duration.ofMillis(200)));
+            player.showTitle(title);
         }
     }
 }

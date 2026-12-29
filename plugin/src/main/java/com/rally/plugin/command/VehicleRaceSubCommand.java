@@ -34,13 +34,14 @@ public final class VehicleRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 3) {
-            sender.sendMessage(messages.format("usage_vehicle"));
+            sender.sendMessage(loc.format("usage_vehicle"));
             return true;
         }
         RaceDefinition race = races.get(args[1]).orElse(null);
         if (race == null) {
-            sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
+            sender.sendMessage(loc.format("race_not_found", "{race}", args[1]));
             return true;
         }
         if (!RaceAccess.canManage(race, sender)) {
@@ -49,58 +50,58 @@ public final class VehicleRaceSubCommand extends RallySubCommand {
 
         String action = args[2].toLowerCase(Locale.ROOT);
         switch (action) {
-            case "add" -> addVehicle(sender, race, args);
-            case "remove" -> removeVehicle(sender, race, args);
+            case "add" -> addVehicle(sender, loc, race, args);
+            case "remove" -> removeVehicle(sender, loc, race, args);
             case "clear" -> {
                 race.clearVehicles();
                 races.save(race);
-                sender.sendMessage(messages.format("vehicles_cleared", "{race}", race.name()));
+                sender.sendMessage(loc.format("vehicles_cleared", "{race}", race.name()));
             }
             case "dismount" -> {
                 race.setCancelOnDismount(!race.isCancelOnDismount());
                 races.save(race);
-                sender.sendMessage(messages.format(race.isCancelOnDismount() ? "dismount_cancel_on" : "dismount_cancel_off",
+                sender.sendMessage(loc.format(race.isCancelOnDismount() ? "dismount_cancel_on" : "dismount_cancel_off",
                     "{race}", race.name()));
             }
-            case "list" -> listVehicles(sender, race);
-            default -> sender.sendMessage(messages.format("usage_vehicle"));
+            case "list" -> listVehicles(sender, loc, race);
+            default -> sender.sendMessage(loc.format("usage_vehicle"));
         }
         return true;
     }
 
-    private void addVehicle(CommandSender sender, RaceDefinition race, String[] args) {
+    private void addVehicle(CommandSender sender, Messages.Localized loc, RaceDefinition race, String[] args) {
         if (args.length < 4) {
-            sender.sendMessage(messages.format("usage_vehicle"));
+            sender.sendMessage(loc.format("usage_vehicle"));
             return;
         }
         Optional<EntityType> type = Materials.entityType(args[3]);
         if (type.isEmpty()) {
-            sender.sendMessage(messages.format("vehicle_unknown", "{type}", args[3]));
+            sender.sendMessage(loc.format("vehicle_unknown", "{type}", args[3]));
             return;
         }
         sender.sendMessage(race.addVehicle(type.get().name())
-            ? messages.format("vehicle_added", "{type}", type.get().name(), "{race}", race.name())
-            : messages.format("vehicle_exists", "{type}", type.get().name()));
+            ? loc.format("vehicle_added", "{type}", type.get().name(), "{race}", race.name())
+            : loc.format("vehicle_exists", "{type}", type.get().name()));
         races.save(race);
     }
 
-    private void removeVehicle(CommandSender sender, RaceDefinition race, String[] args) {
+    private void removeVehicle(CommandSender sender, Messages.Localized loc, RaceDefinition race, String[] args) {
         if (args.length < 4) {
-            sender.sendMessage(messages.format("usage_vehicle"));
+            sender.sendMessage(loc.format("usage_vehicle"));
             return;
         }
         sender.sendMessage(race.removeVehicle(args[3])
-            ? messages.format("vehicle_removed", "{type}", args[3].toUpperCase(Locale.ROOT))
-            : messages.format("vehicle_not_listed", "{type}", args[3].toUpperCase(Locale.ROOT)));
+            ? loc.format("vehicle_removed", "{type}", args[3].toUpperCase(Locale.ROOT))
+            : loc.format("vehicle_not_listed", "{type}", args[3].toUpperCase(Locale.ROOT)));
         races.save(race);
     }
 
-    private void listVehicles(CommandSender sender, RaceDefinition race) {
+    private void listVehicles(CommandSender sender, Messages.Localized loc, RaceDefinition race) {
         if (race.vehicles().isEmpty()) {
-            sender.sendMessage(messages.format("vehicle_list_any", "{race}", race.name()));
+            sender.sendMessage(loc.format("vehicle_list_any", "{race}", race.name()));
             return;
         }
-        sender.sendMessage(messages.format("vehicle_list_header",
+        sender.sendMessage(loc.format("vehicle_list_header",
             "{race}", race.name(), "{types}", String.join(", ", race.vehicles())));
     }
 

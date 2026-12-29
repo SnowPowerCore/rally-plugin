@@ -64,7 +64,8 @@ public final class MarkerBlockListener implements Listener {
 
         if (!event.getPlayer().hasPermission("rally.admin")) {
             event.setCancelled(true);
-            event.getPlayer().sendMessage(messages.format("marker_protected", "{race}", race.name()));
+            event.getPlayer().sendMessage(messages.forPlayer(event.getPlayer())
+                .format("marker_protected", "{race}", race.name()));
             return;
         }
 
@@ -76,7 +77,8 @@ public final class MarkerBlockListener implements Listener {
                 event.getBlock().getZ())));
         MarkerCodec.clearBlock(event.getBlock());
         races.save(race);
-        event.getPlayer().sendMessage(messages.format("marker_removed",
+        var loc = messages.forPlayer(event.getPlayer());
+        event.getPlayer().sendMessage(loc.format("marker_removed",
             "{race}", race.name(),
             "{kind}", descriptor.kind().name().toLowerCase()));
     }

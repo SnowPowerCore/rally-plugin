@@ -21,11 +21,12 @@ public final class RenameRacePrompt implements ChatPrompt {
 
     @Override
     public String handle(Player player, String raceId, String input) {
+        var loc = messages.forPlayer(player);
         if (races.rename(raceId, input)) {
-            player.sendMessage(messages.format("race_renamed",
+            player.sendMessage(loc.format("race_renamed",
                 "{race}", races.get(raceId).map(RaceDefinition::name).orElse(input)));
         } else {
-            player.sendMessage(messages.format("rename_failed"));
+            player.sendMessage(loc.format("rename_failed"));
         }
         return "rally_setup";
     }

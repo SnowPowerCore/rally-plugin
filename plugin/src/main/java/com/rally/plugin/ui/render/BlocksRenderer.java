@@ -3,6 +3,7 @@ package com.rally.plugin.ui.render;
 import com.rally.core.RallyConstants;
 import com.rally.core.model.MarkerKind;
 import com.rally.core.model.RaceDefinition;
+import com.rally.plugin.runtime.Messages.Localized;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
 import com.rally.plugin.ui.RaceUiService;
@@ -57,19 +58,20 @@ public final class BlocksRenderer implements InventoryRenderer {
         }
         placeable.sort(Comparator.comparing(Material::name));
 
+        var loc = messages.forPlayer(player);
         List<ItemStack> icons = new ArrayList<>();
         for (Material material : placeable) {
-            icons.add(icon(race, kind, material));
+            icons.add(icon(loc, race, kind, material));
         }
-        RacersRenderer.paginate(ui, messages, inventory, icons, holder);
+        RacersRenderer.paginate(ui, loc, inventory, icons, holder);
     }
 
-    private ItemStack icon(RaceDefinition race, MarkerKind kind, Material material) {
+    private ItemStack icon(Localized loc, RaceDefinition race, MarkerKind kind, Material material) {
         ItemStack icon = new ItemStack(material);
         icon.editMeta(meta -> {
             String label = race.markerMaterial(kind).equals(material.name())
-                ? messages.text("blocks_entry_selected", "{material}", ui.prettyMaterial(material))
-                : messages.text("blocks_entry", "{material}", ui.prettyMaterial(material));
+                ? loc.text("blocks_entry_selected", "{material}", ui.prettyMaterial(material))
+                : loc.text("blocks_entry", "{material}", ui.prettyMaterial(material));
             ui.rename(icon, label);
             meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
                 PersistentDataType.STRING, "pick_block");

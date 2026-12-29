@@ -39,8 +39,9 @@ public final class PickBlockAction implements EditorAction {
         races.get(context.raceId()).ifPresent(race -> {
             race.setMarkerMaterial(kind, materialRaw);
             races.save(race);
-            context.player().sendMessage(messages.format("block_selected",
-                "{material}", materialRaw, "{kind}", kind.name().toLowerCase()));
+            var loc = messages.forPlayer(context.player());
+            context.player().sendMessage(loc.format("block_selected",
+                "{material}", materialRaw, "{kind}", loc.kind(kind)));
         });
     }
 

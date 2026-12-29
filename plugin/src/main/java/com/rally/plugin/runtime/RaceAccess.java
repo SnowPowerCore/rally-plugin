@@ -21,7 +21,7 @@ public final class RaceAccess {
 
     /** Sends the standard denial for a non-owner; always returns true (handled). */
     public static boolean deny(Player viewer, com.rally.plugin.runtime.Messages messages, RaceDefinition race) {
-        viewer.sendMessage(messages.format("not_race_owner",
+        viewer.sendMessage(messages.forPlayer(viewer).format("not_race_owner",
             "{race}", race.name(),
             "{owner}", race.ownerName() == null ? "unknown" : race.ownerName()));
         return true;

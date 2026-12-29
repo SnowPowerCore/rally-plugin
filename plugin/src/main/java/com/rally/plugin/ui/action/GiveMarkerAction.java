@@ -46,15 +46,17 @@ public final class GiveMarkerAction implements EditorAction {
             return;
         }
 
-        String label = uiComponents.markerLabel(kind, index);
+        var loc = messages.forPlayer(context.player());
+        String label = uiComponents.markerLabel(loc, kind, index);
         ItemStack stamped = new ItemStack(material);
         stamped.editMeta(meta -> {
             meta.displayName(com.rally.infrastructure.parse.ColorCodes.component(label));
             MarkerCodec.stampItem(meta, race.id(), kind, index);
         });
         context.player().getInventory().addItem(stamped);
-        context.player().sendMessage(messages.format("marker_given",
+        context.player().sendMessage(loc.format("marker_given",
             "{item}", label,
+            "{kind}", loc.kind(kind),
             "{race}", race.name()));
     }
 }

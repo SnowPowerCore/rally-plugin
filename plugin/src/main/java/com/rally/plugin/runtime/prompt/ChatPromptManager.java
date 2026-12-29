@@ -37,7 +37,8 @@ public final class ChatPromptManager implements Listener {
 
     public static final String CANCEL_KEYWORD = "cancel";
 
-    private record Capture(String raceId, ChatPrompt prompt, long expiresAtMillis, long token, BukkitTask actionBarTask) {
+    private record Capture(String raceId, ChatPrompt prompt, long expiresAtMillis, long token,
+                           BukkitTask actionBarTask, Messages.Localized loc) {
     }
 
     private final Map<UUID, Capture> captures = new ConcurrentHashMap<>();
@@ -62,6 +63,7 @@ public final class ChatPromptManager implements Listener {
         UUID playerId = player.getUniqueId();
         end(playerId); // a new prompt replaces a pending one
 
+        Messages.Localized loc = messages.forPlayer(player);
         long token = tokens.incrementAndGet();
         long expiresAtMillis = System.currentTimeMillis() + settings.promptTimeoutTicks() * 50L;
         AtomicReference<BukkitTask> actionBarRef = new AtomicReference<>();
@@ -79,15 +81,15 @@ public final class ChatPromptManager implements Listener {
                 return;
             }
             long secondsLeft = (millisLeft + 999L) / 1000L;
-            player.sendActionBar(messages.format("prompt_countdown",
+            player.sendActionBar(current.loc().format("prompt_countdown",
                 "{seconds}", String.valueOf(secondsLeft),
                 "{keyword}", CANCEL_KEYWORD));
         }, 0L, 20L);
         actionBarRef.set(actionBar);
 
-        captures.put(playerId, new Capture(raceId, prompt, expiresAtMillis, token, actionBar));
+        captures.put(playerId, new Capture(raceId, prompt, expiresAtMillis, token, actionBar, loc));
         player.closeInventory();
-        player.sendMessage(messages.format("prompt_start", "{keyword}", CANCEL_KEYWORD));
+        player.sendMessage(loc.format("prompt_start", "{keyword}", CANCEL_KEYWORD));
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
@@ -115,13 +117,13 @@ public final class ChatPromptManager implements Listener {
         }
 
         if (input.isEmpty()) {
-            player.sendMessage(messages.format("prompt_empty", "{keyword}", CANCEL_KEYWORD));
+            player.sendMessage(capture.loc().format("prompt_empty", "{keyword}", CANCEL_KEYWORD));
             return; // prompt stays armed; the countdown keeps ticking
         }
 
         if (input.equalsIgnoreCase(CANCEL_KEYWORD)) {
             finish(playerId, current);
-            player.sendMessage(messages.format("prompt_cancelled"));
+            player.sendMessage(capture.loc().format("prompt_cancelled"));
             reopen(player, current, null);
             return;
         }
@@ -131,7 +133,7 @@ public final class ChatPromptManager implements Listener {
             nextInventoryId = current.prompt().handle(player, current.raceId(), input);
         } catch (Exception e) {
             logger.warning("Prompt failed: " + e.getMessage());
-            player.sendMessage(messages.format("prompt_error"));
+            player.sendMessage(capture.loc().format("prompt_error"));
             return; // prompt stays armed; the player can retry or cancel
         }
         finish(playerId, current);
@@ -148,7 +150,7 @@ public final class ChatPromptManager implements Listener {
         if (player == null) {
             return;
         }
-        player.sendMessage(messages.format("prompt_timeout"));
+        player.sendMessage(current.loc().format("prompt_timeout"));
         player.sendActionBar(Component.empty());
         reopen(player, current, null);
     }

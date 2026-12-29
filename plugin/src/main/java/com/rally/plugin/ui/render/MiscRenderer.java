@@ -40,12 +40,12 @@ public final class MiscRenderer implements InventoryRenderer {
 
     @Override
     public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+        var loc = messages.forPlayer(player);
         // Row 0: start pair on the left (handout 1, picker 2 from JSON),
         // checkpoint picker centered (4), finish pair on the right
         // (handout 6, picker 7 from JSON).
-        ui.buildMarkerItem(race, MarkerKind.START, 0)
-            .ifPresent(stack -> inventory.setItem(1, stack));
-        ui.buildMarkerItem(race, MarkerKind.FINISH, 0)
+        ui.buildMarkerItem(player, race, MarkerKind.START, 0)
+            .ifPresent(stack -> inventory.setItem(1, stack));        ui.buildMarkerItem(player, race, MarkerKind.FINISH, 0)
             .ifPresent(stack -> inventory.setItem(6, stack));
 
         // Row 1 down to the row before the footer: one 'Checkpoint N'
@@ -57,13 +57,13 @@ public final class MiscRenderer implements InventoryRenderer {
             if (slot >= limit) {
                 break;
             }
-            ui.buildMarkerItem(race, MarkerKind.CHECKPOINT, index)
+            ui.buildMarkerItem(player, race, MarkerKind.CHECKPOINT, index)
                 .ifPresent(stamped -> inventory.setItem(slot, stamped));
         }
 
         ItemStack leaderboard = ui.firstByReference(inventory, "rally:ui/leaderboard");
         if (leaderboard != null) {
-            ui.rename(leaderboard, messages.text(
+            ui.rename(leaderboard, loc.text(
                 race.isLeaderboardEnabled() ? "leaderboard_state_on" : "leaderboard_state_off",
                 "{race}", race.name()));
         }

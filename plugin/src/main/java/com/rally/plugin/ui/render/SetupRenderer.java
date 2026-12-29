@@ -34,6 +34,7 @@ public final class SetupRenderer implements InventoryRenderer {
 
     @Override
     public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+        var loc = messages.forPlayer(player);
         ItemStack stage = ui.firstByReference(inventory, "rally:ui/stage");
         if (stage != null) {
             String labelKey = switch (race.stage()) {
@@ -42,7 +43,7 @@ public final class SetupRenderer implements InventoryRenderer {
                 case RUNNING -> "stage_action_stop";
                 case ENDED -> "stage_action_setup";
             };
-            ui.rename(stage, messages.text(labelKey, "{stage}", race.stage().name()));
+            ui.rename(stage, loc.text(labelKey, "{stage}", loc.stage(race.stage())));
             stage.setType(Material.matchMaterial(switch (race.stage()) {
                 case SETUP -> "LIME_DYE";
                 case READY -> "GREEN_WOOL";
@@ -53,8 +54,14 @@ public final class SetupRenderer implements InventoryRenderer {
 
         ItemStack beacon = ui.firstByReference(inventory, "rally:ui/beacon_color");
         if (beacon != null) {
-            ui.rename(beacon, messages.text("beacon_color_label",
-                "{color}", messages.text("beacon_color_" + race.beaconColor().name().toLowerCase(java.util.Locale.ROOT))));
+            ui.rename(beacon, loc.text("beacon_color_label",
+                "{color}", loc.text("beacon_color_" + race.beaconColor().name().toLowerCase(java.util.Locale.ROOT))));
+        }
+
+        ItemStack concurrent = ui.firstByReference(inventory, "rally:ui/concurrent");
+        if (concurrent != null) {
+            ui.rename(concurrent, loc.text(race.allowsConcurrentRuns()
+                ? "concurrent_state_on" : "concurrent_state_off"));
         }
     }
 }

@@ -40,7 +40,7 @@ public final class ReloadSubCommand extends RallySubCommand {
         // from races/ is dropped from memory (change listeners clean up its
         // markers, lights, runs and countdown).
         races.load();
-        sender.sendMessage(messages.format("config_reloaded"));
+        sender.sendMessage(messages.forPlayer(player).format("config_reloaded"));
         return true;
     }
 }

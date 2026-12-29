@@ -31,13 +31,14 @@ public final class StageRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 3) {
-            sender.sendMessage(messages.format("usage_stage"));
+            sender.sendMessage(loc.format("usage_stage"));
             return true;
         }
         var target = races.get(RaceManager.normalize(args[1])).orElse(null);
         if (target == null) {
-            sender.sendMessage(messages.format("race_not_found", "{race}", args[1]));
+            sender.sendMessage(loc.format("race_not_found", "{race}", args[1]));
             return true;
         }
         if (!RaceAccess.canManage(target, sender)) {
@@ -50,13 +51,14 @@ public final class StageRaceSubCommand extends RallySubCommand {
             case "stop" -> stages.stop(player, RaceManager.normalize(args[1]));
             case "setup" -> stages.toSetup(player, RaceManager.normalize(args[1]));
             default -> {
-                sender.sendMessage(messages.format("usage_stage"));
+                sender.sendMessage(loc.format("usage_stage"));
                 yield false;
             }
         };
         if (ok) {
             races.get(RaceManager.normalize(args[1])).ifPresent(race ->
-                sender.sendMessage(messages.format("stage_changed", "{race}", race.name(), "{stage}", race.stage().name())));
+                sender.sendMessage(loc.format("stage_changed", "{race}", race.name(),
+                    "{stage}", loc.stage(race.stage()))));
         }
         return true;
     }

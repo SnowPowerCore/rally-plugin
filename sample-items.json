@@ -9,7 +9,11 @@
       "&7the start line of the edited race.",
       "&eCrossing this line starts the stopwatch."
     ],
-    "additionalInfo": {"editorAction": "give_marker", "markerKind": "START", "markerIndex": 0}
+    "additionalInfo": {
+      "editorAction": "give_marker",
+      "markerKind": "START",
+      "markerIndex": 0
+    }
   },
   {
     "id": "rally_marker_finish",
@@ -21,7 +25,11 @@
       "&7the finish line of the edited race.",
       "&eCrossing this line stops the stopwatch."
     ],
-    "additionalInfo": {"editorAction": "give_marker", "markerKind": "FINISH", "markerIndex": 0}
+    "additionalInfo": {
+      "editorAction": "give_marker",
+      "markerKind": "FINISH",
+      "markerIndex": 0
+    }
   },
   {
     "id": "rally_marker_checkpoint",
@@ -33,15 +41,24 @@
       "&7checkpoint to the edited race.",
       "&eCheckpoints must be passed in order."
     ],
-    "additionalInfo": {"editorAction": "give_marker", "markerKind": "CHECKPOINT", "markerIndex": 0}
+    "additionalInfo": {
+      "editorAction": "give_marker",
+      "markerKind": "CHECKPOINT",
+      "markerIndex": 0
+    }
   },
   {
     "id": "rally_ui_leaderboard",
     "referenceId": "rally:ui/leaderboard",
     "material": "GOLD_INGOT",
     "name": "&6Toggle Leaderboard",
-    "lore": ["&7Click to enable or disable the", "&7leaderboard of the edited race."],
-    "additionalInfo": {"editorAction": "toggle_leaderboard"}
+    "lore": [
+      "&7Click to enable or disable the",
+      "&7leaderboard of the edited race."
+    ],
+    "additionalInfo": {
+      "editorAction": "toggle_leaderboard"
+    }
   },
   {
     "id": "rally_ui_beacon_color",
@@ -54,45 +71,95 @@
       "&7to reach next.",
       "&eExactly one marker is lit per racer."
     ],
-    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_beacon_color"}
+    "nameLocales": {
+      "ru": "&bМаяк",
+      "tr": "&bDeniz Feneri Işığı"
+    },
+    "additionalInfo": {
+      "editorAction": "open_inventory",
+      "layoutId": "rally_beacon_color"
+    }
+  },
+  {
+    "id": "rally_ui_concurrent",
+    "referenceId": "rally:ui/concurrent",
+    "material": "HOPPER",
+    "name": "&6Concurrent Runs",
+    "lore": [
+      "&7Allow racers to start a run while",
+      "&7another racer has not finished yet."
+    ],
+    "nameLocales": {
+      "ru": "&6Одновременные заезды",
+      "tr": "&6Eşzamanlı turlar"
+    },
+    "additionalInfo": {
+      "editorAction": "toggle_concurrent"
+    }
   },
   {
     "id": "rally_ui_beacon_off",
     "referenceId": "rally:ui/beacon_color_off",
     "material": "STRUCTURE_VOID",
     "name": "&8Beacon off",
-    "lore": ["&7No beacon beams are shown", "&7for this race. (default)"],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "OFF"}
+    "lore": [
+      "&7No beacon beams are shown",
+      "&7for this race. (default)"
+    ],
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "OFF"
+    }
   },
   {
     "id": "rally_ui_beacon_gray",
     "referenceId": "rally:ui/beacon_color_gray",
     "material": "GRAY_DYE",
     "name": "&fGray beacon",
-    "lore": ["&7Beam color #808080 — the vanilla", "&7'running test' beam."],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "GRAY"}
+    "lore": [
+      "&7Beam color #808080 — the vanilla",
+      "&7'running test' beam."
+    ],
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "GRAY"
+    }
   },
   {
     "id": "rally_ui_beacon_green",
     "referenceId": "rally:ui/beacon_color_green",
     "material": "LIME_DYE",
     "name": "&aGreen beacon",
-    "lore": ["&7Beam color #00ff00 — the vanilla", "&7'finished test' beam."],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "GREEN"}
+    "lore": [
+      "&7Beam color #00ff00 — the vanilla",
+      "&7'finished test' beam."
+    ],
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "GREEN"
+    }
   },
   {
     "id": "rally_ui_beacon_red",
     "referenceId": "rally:ui/beacon_color_red",
     "material": "RED_DYE",
     "name": "&cRed beacon",
-    "lore": ["&7Beam color #ff0000 — the vanilla", "&7'failed test' beam."],
-    "additionalInfo": {"editorAction": "pick_beacon_color", "beaconColor": "RED"}
+    "lore": [
+      "&7Beam color #ff0000 — the vanilla",
+      "&7'failed test' beam."
+    ],
+    "additionalInfo": {
+      "editorAction": "pick_beacon_color",
+      "beaconColor": "RED"
+    }
   },
   {
     "id": "rally_ui_back",
     "referenceId": "rally:ui/back",
     "material": "ARROW",
     "name": "&cClose",
-    "additionalInfo": {"editorAction": "close"}
+    "additionalInfo": {
+      "editorAction": "close"
+    }
   }
 ]

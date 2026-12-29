@@ -30,8 +30,9 @@ public final class EditRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 2) {
-            sender.sendMessage(messages.format("usage_edit"));
+            sender.sendMessage(loc.format("usage_edit"));
             return true;
         }
         races.get(args[1]).ifPresentOrElse(race -> {
@@ -40,7 +41,7 @@ public final class EditRaceSubCommand extends RallySubCommand {
                 return;
             }
             editorUi.open(player, SetupRenderer.INVENTORY_ID, race.id(), 0);
-        }, () -> sender.sendMessage(messages.format("race_not_found", "{race}", args[1])));
+        }, () -> sender.sendMessage(loc.format("race_not_found", "{race}", args[1])));
         return true;
     }
 

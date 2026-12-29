@@ -77,7 +77,8 @@ public final class RaceCrossingListener implements Listener {
         for (RaceDefinition race : races.all().values()) {
             if (runs.activeRun(race.id(), player.getUniqueId()) != null && race.isCancelOnDismount()) {
                 runs.cancelRun(race.id(), player.getUniqueId());
-                player.sendMessage(messages.format("run_cancelled_dismount", "{race}", race.name()));
+                player.sendMessage(messages.forPlayer(player)
+                    .format("run_cancelled_dismount", "{race}", race.name()));
             }
         }
     }

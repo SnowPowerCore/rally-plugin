@@ -26,31 +26,32 @@ public final class HelpSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length >= 2) {
             RallySubCommand subCommand = registry.byName(args[1].toLowerCase());
             if (subCommand == null) {
-                sender.sendMessage(messages.format("help_unknown", "{cmd}", args[1]));
+                sender.sendMessage(loc.format("help_unknown", "{cmd}", args[1]));
                 return true;
             }
             String detailKey = "help_detail_" + subCommand.name();
-            sender.sendMessage(messages.format("help_detail_header", "{cmd}", subCommand.name()));
-            sender.sendMessage(messages.format("usage_" + subCommand.name()));
-            if (messages.has(detailKey)) {
-                for (String line : messages.text(detailKey).split("\\\\n|\\n")) {
-                    sender.sendMessage(messages.format("help_detail_line", "{line}", line));
+            sender.sendMessage(loc.format("help_detail_header", "{cmd}", subCommand.name()));
+            sender.sendMessage(loc.format("usage_" + subCommand.name()));
+            if (loc.has(detailKey)) {
+                for (String line : loc.text(detailKey).split("\\\\n|\\n")) {
+                    sender.sendMessage(loc.format("help_detail_line", "{line}", line));
                 }
             }
             return true;
         }
 
-        sender.sendMessage(messages.format("help_header"));
+        sender.sendMessage(loc.format("help_header"));
         for (String name : registry.names()) {
             String key = "help_short_" + name;
-            if (messages.has(key)) {
-                sender.sendMessage(messages.format("help_entry", "{cmd}", name, "{desc}", messages.text(key)));
+            if (loc.has(key)) {
+                sender.sendMessage(loc.format("help_entry", "{cmd}", name, "{desc}", loc.text(key)));
             }
         }
-        sender.sendMessage(messages.format("help_footer"));
+        sender.sendMessage(loc.format("help_footer"));
         return true;
     }
 

@@ -62,12 +62,13 @@ public final class ToggleRacerAction implements EditorAction {
                 if (removed != null) {
                     scoreboards.clear(removed);
                 }
-                context.player().sendMessage(messages.format("racer_removed", "{race}", race.name()));
+                var loc = messages.forPlayer(context.player());
+                context.player().sendMessage(loc.format("racer_removed", "{race}", race.name()));
             } else {
                 var online = Bukkit.getPlayer(racerId);
                 String name = online != null ? online.getName() : "unknown";
                 race.addRacer(new RacerEntry(racerId, name));
-                context.player().sendMessage(messages.format("racer_added",
+                context.player().sendMessage(messages.forPlayer(context.player()).format("racer_added",
                     "{player}", name, "{race}", race.name()));
             }
             races.save(race);

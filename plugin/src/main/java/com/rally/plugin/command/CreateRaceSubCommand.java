@@ -28,8 +28,9 @@ public final class CreateRaceSubCommand extends RallySubCommand {
 
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
+        var loc = messages.forPlayer(player);
         if (args.length < 2) {
-            sender.sendMessage(messages.format("usage_create"));
+            sender.sendMessage(loc.format("usage_create"));
             return true;
         }
         String name = String.join(" ", java.util.Arrays.copyOfRange(args, 1, args.length));
@@ -40,10 +41,10 @@ public final class CreateRaceSubCommand extends RallySubCommand {
                 race.setOwner(player.getUniqueId(), player.getName());
                 races.save(race);
             });
-            sender.sendMessage(messages.format("race_created", "{race}", name));
+            sender.sendMessage(loc.format("race_created", "{race}", name));
             ui.open(player, SetupRenderer.INVENTORY_ID, id, 0);
         } else {
-            sender.sendMessage(messages.format("race_exists", "{race}", name));
+            sender.sendMessage(loc.format("race_exists", "{race}", name));
         }
         return true;
     }

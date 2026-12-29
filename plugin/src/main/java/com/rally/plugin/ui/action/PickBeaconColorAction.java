@@ -41,9 +41,10 @@ public final class PickBeaconColorAction implements EditorAction {
         races.get(context.raceId()).ifPresent(race -> {
             race.setBeaconColor(color);
             races.save(race);
-            context.player().sendMessage(messages.format("beacon_color_set",
+            var loc = messages.forPlayer(context.player());
+            context.player().sendMessage(loc.format("beacon_color_set",
                 "{race}", race.name(),
-                "{color}", messages.text("beacon_color_" + color.name().toLowerCase(java.util.Locale.ROOT))));
+                "{color}", loc.text("beacon_color_" + color.name().toLowerCase(java.util.Locale.ROOT))));
         });
     }
 }
