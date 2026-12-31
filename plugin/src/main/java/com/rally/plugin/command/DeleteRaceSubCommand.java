@@ -37,16 +37,17 @@ public final class DeleteRaceSubCommand extends RallySubCommand {
         if (!RaceAccess.canManage(race, sender)) {
             return RaceAccess.deny(player, messages, race);
         }
-        sender.sendMessage(races.delete(id)
-            ? loc.format("race_deleted", "{race}", id)
-            : loc.format("race_not_found", "{race}", args[1]));
+        sender.sendMessage(
+                races.delete(id)
+                        ? loc.format("race_deleted", "{race}", id)
+                        : loc.format("race_not_found", "{race}", args[1]));
         return true;
     }
 
     @Override
     public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
         return races.all().keySet().stream()
-            .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
-            .toList();
+                .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
+                .toList();
     }
 }

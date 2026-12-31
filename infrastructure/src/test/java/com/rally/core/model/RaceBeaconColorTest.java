@@ -1,24 +1,22 @@
 package com.rally.core.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.google.gson.Gson;
 import com.rally.infrastructure.storage.JsonRaceRepository;
 import com.rally.infrastructure.storage.JsonStore;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.logging.Logger;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class RaceBeaconColorTest {
 
     private static final Logger LOG = Logger.getLogger(RaceBeaconColorTest.class.getName());
 
-    @TempDir
-    Path dataFolder;
+    @TempDir Path dataFolder;
 
     @Test
     void newRaceDefaultsToBeamOff() {
@@ -48,7 +46,8 @@ class RaceBeaconColorTest {
 
     @Test
     void colorSurvivesRepositoryRoundTrip() {
-        JsonRaceRepository repository = new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG);
+        JsonRaceRepository repository =
+                new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG);
         RaceDefinition race = new RaceDefinition("monaco", "Monaco GP");
         race.setBeaconColor(BeaconColor.RED);
 
@@ -62,11 +61,14 @@ class RaceBeaconColorTest {
     void legacyRaceFileWithoutColorFallsBackToOff() throws Exception {
         Path raceDir = dataFolder.resolve("races/legacy");
         Files.createDirectories(raceDir);
-        Files.writeString(raceDir.resolve("race.json"),
-            "{\"id\":\"legacy\",\"name\":\"Legacy\",\"markers\":[],\"racers\":[]}");
+        Files.writeString(
+                raceDir.resolve("race.json"),
+                "{\"id\":\"legacy\",\"name\":\"Legacy\",\"markers\":[],\"racers\":[]}");
 
-        JsonRaceRepository repository = new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG);
+        JsonRaceRepository repository =
+                new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG);
 
-        assertThat(repository.load("legacy").orElseThrow().beaconColor()).isEqualTo(BeaconColor.OFF);
+        assertThat(repository.load("legacy").orElseThrow().beaconColor())
+                .isEqualTo(BeaconColor.OFF);
     }
 }

@@ -1,34 +1,33 @@
 package com.rally.plugin.runtime;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.google.gson.Gson;
 import com.rally.core.model.RaceDefinition;
 import com.rally.core.model.RaceStage;
 import com.rally.infrastructure.storage.JsonRaceRepository;
 import com.rally.infrastructure.storage.JsonStore;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Logger;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 /**
- * The single-RUNNING-slot rule: at most one rally race may be active at a
- * time, claimed atomically through {@link RaceManager#activate}.
+ * The single-RUNNING-slot rule: at most one rally race may be active at a time, claimed atomically
+ * through {@link RaceManager#activate}.
  */
 class RaceManagerTest {
 
     private static final Logger LOG = Logger.getLogger(RaceManagerTest.class.getName());
 
-    @TempDir
-    Path dataFolder;
+    @TempDir Path dataFolder;
 
     private RaceManager manager() {
-        return new RaceManager(new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG), LOG);
+        return new RaceManager(
+                new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG), LOG);
     }
 
     private static RaceDefinition ready(RaceManager manager, String id) {

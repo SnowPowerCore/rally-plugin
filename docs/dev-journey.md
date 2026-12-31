@@ -6,6 +6,7 @@ what to focus on, and the invariant to check.
 
 Run everything with `.\build.cmd` (workspace-scoped Gradle + JDK 25).
 Full build + tests: `.\build.cmd :plugin:build :infrastructure:test --rerun`.
+Formatting: `.\build.cmd spotlessApply` (auto-format; `check` enforces it via `spotlessCheck`).
 
 ---
 

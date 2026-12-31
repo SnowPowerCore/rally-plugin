@@ -3,16 +3,14 @@ package com.rally.core.model;
 import java.util.List;
 
 /**
- * Left-most and right-most blocks of a marker line: the two endpoints along
- * the line's dominant horizontal axis. Ties on a shared endpoint coordinate
- * resolve to the block closest to the line centroid, keeping the selection
- * deterministic for irregular lines. A single-block line yields that block
- * only. Pure primitives, no Bukkit types — unit-testable.
+ * Left-most and right-most blocks of a marker line: the two endpoints along the line's dominant
+ * horizontal axis. Ties on a shared endpoint coordinate resolve to the block closest to the line
+ * centroid, keeping the selection deterministic for irregular lines. A single-block line yields
+ * that block only. Pure primitives, no Bukkit types — unit-testable.
  */
 public final class MarkerEndpoints {
 
-    private MarkerEndpoints() {
-    }
+    private MarkerEndpoints() {}
 
     public static List<BlockRef> of(MarkerLine line) {
         List<BlockRef> blocks = line.blocks();
@@ -49,8 +47,13 @@ public final class MarkerEndpoints {
     }
 
     /** Endpoint block on the given axis side; ties resolve to the centroid-nearest block. */
-    private static BlockRef select(List<BlockRef> blocks, boolean xAxis, boolean lowest,
-                                   double centroidX, double centroidY, double centroidZ) {
+    private static BlockRef select(
+            List<BlockRef> blocks,
+            boolean xAxis,
+            boolean lowest,
+            double centroidX,
+            double centroidY,
+            double centroidZ) {
         BlockRef best = null;
         long bestAxis = 0;
         double bestDistance = 0;
@@ -64,7 +67,8 @@ public final class MarkerEndpoints {
             }
             boolean closer = lowest ? axis < bestAxis : axis > bestAxis;
             boolean tied = axis == bestAxis;
-            if (closer || (tied && distance(block, centroidX, centroidY, centroidZ) < bestDistance)) {
+            if (closer
+                    || (tied && distance(block, centroidX, centroidY, centroidZ) < bestDistance)) {
                 best = block;
                 bestAxis = axis;
                 bestDistance = distance(block, centroidX, centroidY, centroidZ);

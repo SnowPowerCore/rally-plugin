@@ -6,8 +6,8 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 /**
- * Toggles whether racers may start a run while another run of the same race
- * is still active. Disallowed runs start only when the race is idle.
+ * Toggles whether racers may start a run while another run of the same race is still active.
+ * Disallowed runs start only when the race is idle.
  */
 @Singleton
 public final class ToggleConcurrentAction implements EditorAction {
@@ -23,12 +23,19 @@ public final class ToggleConcurrentAction implements EditorAction {
 
     @Override
     public void execute(EditorActionContext context) {
-        races.get(context.raceId()).ifPresent(race -> {
-            race.setConcurrentRuns(!race.allowsConcurrentRuns());
-            races.save(race);
-            context.player().sendMessage(messages.forPlayer(context.player()).format(
-                race.allowsConcurrentRuns() ? "concurrent_state_on" : "concurrent_state_off",
-                "{race}", race.name()));
-        });
+        races.get(context.raceId())
+                .ifPresent(race -> {
+                    race.setConcurrentRuns(!race.allowsConcurrentRuns());
+                    races.save(race);
+                    context.player()
+                            .sendMessage(
+                                    messages.forPlayer(context.player())
+                                            .format(
+                                                    race.allowsConcurrentRuns()
+                                                            ? "concurrent_state_on"
+                                                            : "concurrent_state_off",
+                                                    "{race}",
+                                                    race.name()));
+                });
     }
 }

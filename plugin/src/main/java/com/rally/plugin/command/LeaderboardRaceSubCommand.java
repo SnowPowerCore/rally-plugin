@@ -5,10 +5,9 @@ import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.List;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-
-import java.util.List;
 
 /** {@code /rally leaderboard <race> [on|off]} — sidebar toggle; data lives in /rally stats. */
 @Singleton
@@ -45,8 +44,11 @@ public final class LeaderboardRaceSubCommand extends RallySubCommand {
             if (mode.equals("on") || mode.equals("off")) {
                 race.setLeaderboardEnabled(mode.equals("on"));
                 races.save(race);
-                sender.sendMessage(loc.format(mode.equals("on") ? "leaderboard_on" : "leaderboard_off",
-                    "{race}", race.name()));
+                sender.sendMessage(
+                        loc.format(
+                                mode.equals("on") ? "leaderboard_on" : "leaderboard_off",
+                                "{race}",
+                                race.name()));
             } else {
                 sender.sendMessage(loc.format("usage_leaderboard"));
             }
@@ -59,8 +61,8 @@ public final class LeaderboardRaceSubCommand extends RallySubCommand {
     public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 2) {
             return races.all().keySet().stream()
-                .filter(id -> id.startsWith(args[1].toLowerCase()))
-                .toList();
+                    .filter(id -> id.startsWith(args[1].toLowerCase()))
+                    .toList();
         }
         if (args.length == 3) {
             return List.of("on", "off");

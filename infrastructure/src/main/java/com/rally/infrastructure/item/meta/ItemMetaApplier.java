@@ -5,8 +5,8 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 
 /**
- * Applies one typed {@code meta} block of an item definition to the item's
- * meta. Implementations are keyed by {@code meta.type}.
+ * Applies one typed {@code meta} block of an item definition to the item's meta. Implementations
+ * are keyed by {@code meta.type}.
  */
 public interface ItemMetaApplier {
 

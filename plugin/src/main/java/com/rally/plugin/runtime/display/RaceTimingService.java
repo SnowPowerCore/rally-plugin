@@ -9,11 +9,6 @@ import com.rally.plugin.runtime.Settings;
 import com.rally.plugin.runtime.run.RaceRunService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.bukkit.Bukkit;
-import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
-
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
@@ -21,13 +16,16 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
+import org.bukkit.scheduler.BukkitTask;
 
 /**
- * Single authoritative loop: renders the unified sidebar (race info, all
- * racers' one-liners, the viewer's personal section, leaderboard) at the
- * configured rate — only to the race's registered racers, never to
- * bystanders — and flushes active-run persistence periodically. The task
- * handle is stored so it can be cancelled on disable.
+ * Single authoritative loop: renders the unified sidebar (race info, all racers' one-liners, the
+ * viewer's personal section, leaderboard) at the configured rate — only to the race's registered
+ * racers, never to bystanders — and flushes active-run persistence periodically. The task handle is
+ * stored so it can be cancelled on disable.
  */
 @Singleton
 public final class RaceTimingService {
@@ -43,12 +41,13 @@ public final class RaceTimingService {
     private int ticksUntilFlush;
 
     @Inject
-    public RaceTimingService(JavaPlugin plugin,
-                             RaceManager races,
-                             RaceRunService runs,
-                             RaceScoreboardService scoreboards,
-                             ResultsRepository results,
-                             Settings settings) {
+    public RaceTimingService(
+            JavaPlugin plugin,
+            RaceManager races,
+            RaceRunService runs,
+            RaceScoreboardService scoreboards,
+            ResultsRepository results,
+            Settings settings) {
         this.plugin = plugin;
         this.races = races;
         this.runs = runs;
@@ -60,8 +59,13 @@ public final class RaceTimingService {
     public void start() {
         stop();
         ticksUntilFlush = settings.activeRunsFlushSeconds() * 20;
-        task = Bukkit.getScheduler().runTaskTimer(plugin, this::tick,
-            settings.updatePeriodTicks(), settings.updatePeriodTicks());
+        task =
+                Bukkit.getScheduler()
+                        .runTaskTimer(
+                                plugin,
+                                this::tick,
+                                settings.updatePeriodTicks(),
+                                settings.updatePeriodTicks());
     }
 
     public void stop() {
@@ -88,7 +92,8 @@ public final class RaceTimingService {
             if (flush) {
                 runs.flushRaceAsync(race.id());
             }
-            Map<UUID, Long> bestByRacer = race.isLeaderboardEnabled() ? bestByRacer(race.id()) : Map.of();
+            Map<UUID, Long> bestByRacer =
+                    race.isLeaderboardEnabled() ? bestByRacer(race.id()) : Map.of();
             // One entry per racer — their best finished time — ranked across racers.
             List<RunResult> finished = bestRunPerRacer(race.id());
 
@@ -99,33 +104,37 @@ public final class RaceTimingService {
                 }
                 int lastIndex = run.checkpointsPassed() - 1;
                 runs.bestCheckpointOffset(race.id(), lastIndex, run.racerId())
-                    .ifPresent(offset -> bestCheckpointOffsets.put(run.racerId(), offset));
+                        .ifPresent(offset -> bestCheckpointOffsets.put(run.racerId(), offset));
             }
 
             for (Player player : online) {
                 if (!race.isRacer(player.getUniqueId())) {
                     continue;
                 }
-                scoreboards.render(player, race, active, bestByRacer, bestCheckpointOffsets, finished);
+                scoreboards.render(
+                        player, race, active, bestByRacer, bestCheckpointOffsets, finished);
             }
         }
     }
 
     /**
-     * Best finished run per racer (ties keep the earlier result), sorted by
-     * time across all racers — the sidebar's finished section shows every
-     * attended racer exactly once, in ranking order.
+     * Best finished run per racer (ties keep the earlier result), sorted by time across all racers
+     * — the sidebar's finished section shows every attended racer exactly once, in ranking order.
      */
     private List<RunResult> bestRunPerRacer(String raceId) {
         Map<UUID, RunResult> bestByRacer = new LinkedHashMap<>();
         for (RunResult result : results.load(raceId)) {
-            bestByRacer.merge(result.racerId(), result,
-                (current, candidate) ->
-                    candidate.finishTimeMillis() < current.finishTimeMillis() ? candidate : current);
+            bestByRacer.merge(
+                    result.racerId(),
+                    result,
+                    (current, candidate) ->
+                            candidate.finishTimeMillis() < current.finishTimeMillis()
+                                    ? candidate
+                                    : current);
         }
         return bestByRacer.values().stream()
-            .sorted(Comparator.comparingLong(RunResult::finishTimeMillis))
-            .toList();
+                .sorted(Comparator.comparingLong(RunResult::finishTimeMillis))
+                .toList();
     }
 
     private Map<UUID, Long> bestByRacer(String raceId) {

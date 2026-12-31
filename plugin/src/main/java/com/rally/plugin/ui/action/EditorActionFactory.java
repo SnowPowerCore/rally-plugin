@@ -3,16 +3,14 @@ package com.rally.plugin.ui.action;
 import com.google.inject.Injector;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
 import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
- * Resolves editor actions by name (omega-interactable's ActionFactory
- * pattern): a bare snake_case name like {@code give_marker} maps to
- * {@code com.rally.plugin.ui.action.GiveMarkerAction}; a fully-qualified
- * name is allowed for extension. Instances come from the injector, so
- * action constructors receive their dependencies.
+ * Resolves editor actions by name (omega-interactable's ActionFactory pattern): a bare snake_case
+ * name like {@code give_marker} maps to {@code com.rally.plugin.ui.action.GiveMarkerAction}; a
+ * fully-qualified name is allowed for extension. Instances come from the injector, so action
+ * constructors receive their dependencies.
  */
 @Singleton
 public final class EditorActionFactory {
@@ -34,9 +32,10 @@ public final class EditorActionFactory {
         if (typeName == null || typeName.isBlank()) {
             return Optional.empty();
         }
-        String fqcn = typeName.contains(".")
-            ? typeName
-            : DEFAULT_PACKAGE + pascalCase(typeName) + "Action";
+        String fqcn =
+                typeName.contains(".")
+                        ? typeName
+                        : DEFAULT_PACKAGE + pascalCase(typeName) + "Action";
 
         try {
             Class<?> cls = Class.forName(fqcn, true, classLoader);

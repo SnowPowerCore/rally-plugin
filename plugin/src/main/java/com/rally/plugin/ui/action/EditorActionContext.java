@@ -5,8 +5,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Context handed to every editor action: where the click happened and what
- * was clicked. Actions pull their services via constructor injection.
+ * Context handed to every editor action: where the click happened and what was clicked. Actions
+ * pull their services via constructor injection.
  */
 public record EditorActionContext(Player player, RaceEditorHolder holder, ItemStack clicked) {
 

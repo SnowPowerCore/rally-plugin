@@ -1,10 +1,9 @@
 package com.rally.core.model;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.UUID;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class RaceStagesTest {
 
@@ -45,11 +44,12 @@ class RaceStagesTest {
         race.ensureLine(MarkerKind.CHECKPOINT, 0).addBlock(new BlockRef("world", 1, 64, 0));
         race.ensureLine(MarkerKind.CHECKPOINT, 1).addBlock(new BlockRef("world", 2, 64, 0));
         race.ensureLine(MarkerKind.CHECKPOINT, 2).addBlock(new BlockRef("world", 3, 64, 0));
-        race.ensureLine(MarkerKind.CHECKPOINT, 3).addBlock(new BlockRef("world", 4, 64, 0)); // beyond count
+        race.ensureLine(MarkerKind.CHECKPOINT, 3)
+                .addBlock(new BlockRef("world", 4, 64, 0)); // beyond count
 
         assertThat(race.checkpointCount()).isEqualTo(3);
         assertThat(race.activeCheckpointLines())
-            .extracting(MarkerLine::index)
-            .containsExactly(0, 1, 2);
+                .extracting(MarkerLine::index)
+                .containsExactly(0, 1, 2);
     }
 }

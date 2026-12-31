@@ -5,14 +5,13 @@ import com.rally.core.model.RaceRun;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
-
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Runs still in progress, flushed periodically so an interrupted server can
- * resume timing: {@code races/<id>/active.json}.
+ * Runs still in progress, flushed periodically so an interrupted server can resume timing: {@code
+ * races/<id>/active.json}.
  */
 @Singleton
 public final class ActiveRunsRepository {
@@ -28,11 +27,9 @@ public final class ActiveRunsRepository {
 
     public List<RaceRun> load(String raceId) {
         return json.loadOrDefault(
-            file(raceId),
-            new com.google.gson.reflect.TypeToken<List<RaceRun>>() {
-            }.getType(),
-            ArrayList::new
-        );
+                file(raceId),
+                new com.google.gson.reflect.TypeToken<List<RaceRun>>() {}.getType(),
+                ArrayList::new);
     }
 
     public boolean save(String raceId, List<RaceRun> runs) {

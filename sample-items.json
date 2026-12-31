@@ -98,6 +98,15 @@
     }
   },
   {
+    "id": "rally_ui_vehicles",
+    "referenceId": "rally:ui/vehicles",
+    "material": "SADDLE",
+    "name": "&eVehicles",
+    "lore": ["&7View the vehicle types allowed", "&7in this race, or add new ones."],
+    "nameLocales": {"ru": "&eТранспорт", "tr": "&eTaşıtlar"},
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_vehicles"}
+  },
+  {
     "id": "rally_ui_beacon_off",
     "referenceId": "rally:ui/beacon_color_off",
     "material": "STRUCTURE_VOID",

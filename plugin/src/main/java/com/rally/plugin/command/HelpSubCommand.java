@@ -7,9 +7,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
 /**
- * {@code /rally help [command]} — short description of every command, or a
- * detailed page for one command. Descriptions live in messages.json
- * ({@code help_short_<cmd>}, {@code help_detail_<cmd>}).
+ * {@code /rally help [command]} — short description of every command, or a detailed page for one
+ * command. Descriptions live in messages.json ({@code help_short_<cmd>}, {@code
+ * help_detail_<cmd>}).
  */
 @Singleton
 public final class HelpSubCommand extends RallySubCommand {
@@ -48,7 +48,8 @@ public final class HelpSubCommand extends RallySubCommand {
         for (String name : registry.names()) {
             String key = "help_short_" + name;
             if (loc.has(key)) {
-                sender.sendMessage(loc.format("help_entry", "{cmd}", name, "{desc}", loc.text(key)));
+                sender.sendMessage(
+                        loc.format("help_entry", "{cmd}", name, "{desc}", loc.text(key)));
             }
         }
         sender.sendMessage(loc.format("help_footer"));
@@ -59,9 +60,7 @@ public final class HelpSubCommand extends RallySubCommand {
     public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
         if (args.length == 2) {
             String prefix = args[1].toLowerCase();
-            return registry.names().stream()
-                .filter(name -> name.startsWith(prefix))
-                .toList();
+            return registry.names().stream().filter(name -> name.startsWith(prefix)).toList();
         }
         return java.util.List.of();
     }

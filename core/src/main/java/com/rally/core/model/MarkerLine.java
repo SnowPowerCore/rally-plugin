@@ -6,8 +6,8 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * One crossing line inside a race: a kind, its order index (for checkpoints)
- * and every marker block that belongs to the line.
+ * One crossing line inside a race: a kind, its order index (for checkpoints) and every marker block
+ * that belongs to the line.
  */
 public final class MarkerLine {
 

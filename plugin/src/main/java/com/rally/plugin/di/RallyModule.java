@@ -26,13 +26,12 @@ import com.rally.plugin.runtime.prompt.RenameRacePrompt;
 import com.rally.plugin.runtime.run.RaceRunService;
 import com.rally.plugin.runtime.stage.RaceStageService;
 import com.rally.plugin.ui.RaceUiService;
+import java.nio.file.Path;
 import org.bukkit.plugin.java.JavaPlugin;
 
-import java.nio.file.Path;
-
 /**
- * All wiring relies on constructor injection; singleton scope for stateful
- * services, JIT bindings for stateless listeners and commands.
+ * All wiring relies on constructor injection; singleton scope for stateful services, JIT bindings
+ * for stateless listeners and commands.
  */
 public final class RallyModule extends AbstractModule {
 
@@ -78,7 +77,7 @@ public final class RallyModule extends AbstractModule {
         // screen, registered by layout id; new screens = one line here.
         bind(com.rally.plugin.ui.UiComponents.class).in(Singleton.class);
         Multibinder<com.rally.plugin.ui.InventoryRenderer> renderers =
-            Multibinder.newSetBinder(binder(), com.rally.plugin.ui.InventoryRenderer.class);
+                Multibinder.newSetBinder(binder(), com.rally.plugin.ui.InventoryRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.SetupRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.CheckpointAdjustRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.CaptureAdjustRenderer.class);
@@ -88,6 +87,8 @@ public final class RallyModule extends AbstractModule {
         renderers.addBinding().to(com.rally.plugin.ui.render.BlocksRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.MiscRenderer.class);
         renderers.addBinding().to(com.rally.plugin.ui.render.BeaconColorRenderer.class);
+        renderers.addBinding().to(com.rally.plugin.ui.render.VehiclesRenderer.class);
+        renderers.addBinding().to(com.rally.plugin.ui.render.VehicleTypesRenderer.class);
     }
 
     @Provides

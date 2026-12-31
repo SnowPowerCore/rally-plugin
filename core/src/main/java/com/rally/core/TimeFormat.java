@@ -1,12 +1,9 @@
 package com.rally.core;
 
-/**
- * Elapsed-time formatting shared by chat, scoreboards and leaderboards.
- */
+/** Elapsed-time formatting shared by chat, scoreboards and leaderboards. */
 public final class TimeFormat {
 
-    private TimeFormat() {
-    }
+    private TimeFormat() {}
 
     /** {@code m:ss.SS} or {@code h:mm:ss.SS} for long runs; negative input yields "—". */
     public static String format(long millis) {

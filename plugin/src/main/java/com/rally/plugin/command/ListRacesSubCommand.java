@@ -23,12 +23,22 @@ public final class ListRacesSubCommand extends RallySubCommand {
     @Override
     public boolean execute(Player player, CommandSender sender, String[] args) {
         var loc = messages.forPlayer(player);
-        sender.sendMessage(loc.format("race_list_header", "{count}", String.valueOf(races.all().size())));
-        races.all().values().forEach(race -> sender.sendMessage(loc.format("race_list_entry",
-            "{race}", race.name(),
-            "{id}", race.id(),
-            "{checkpoints}", String.valueOf(race.checkpointCount()),
-            "{ready}", loc.stage(race.stage()))));
+        sender.sendMessage(
+                loc.format("race_list_header", "{count}", String.valueOf(races.all().size())));
+        races.all()
+                .values()
+                .forEach(race ->
+                        sender.sendMessage(
+                                loc.format(
+                                        "race_list_entry",
+                                        "{race}",
+                                        race.name(),
+                                        "{id}",
+                                        race.id(),
+                                        "{checkpoints}",
+                                        String.valueOf(race.checkpointCount()),
+                                        "{stage}",
+                                        loc.stage(race.stage()))));
         return true;
     }
 }

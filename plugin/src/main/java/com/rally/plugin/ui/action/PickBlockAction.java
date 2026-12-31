@@ -6,9 +6,8 @@ import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.bukkit.persistence.PersistentDataType;
-
 import java.util.Optional;
+import org.bukkit.persistence.PersistentDataType;
 
 /** Applies a picked block material to the marker kind it was picked for. */
 @Singleton
@@ -36,18 +35,26 @@ public final class PickBlockAction implements EditorAction {
         } catch (IllegalArgumentException e) {
             return;
         }
-        races.get(context.raceId()).ifPresent(race -> {
-            race.setMarkerMaterial(kind, materialRaw);
-            races.save(race);
-            var loc = messages.forPlayer(context.player());
-            context.player().sendMessage(loc.format("block_selected",
-                "{material}", materialRaw, "{kind}", loc.kind(kind)));
-        });
+        races.get(context.raceId())
+                .ifPresent(race -> {
+                    race.setMarkerMaterial(kind, materialRaw);
+                    races.save(race);
+                    var loc = messages.forPlayer(context.player());
+                    context.player()
+                            .sendMessage(
+                                    loc.format(
+                                            "block_selected",
+                                            "{material}",
+                                            materialRaw,
+                                            "{kind}",
+                                            loc.kind(kind)));
+                });
     }
 
     private Optional<String> pdc(EditorActionContext context, String key) {
         return Optional.ofNullable(context.clicked().getItemMeta())
-            .map(meta -> meta.getPersistentDataContainer()
-                .get(RallyConstants.key(key), PersistentDataType.STRING));
+                .map(meta ->
+                        meta.getPersistentDataContainer()
+                                .get(RallyConstants.key(key), PersistentDataType.STRING));
     }
 }

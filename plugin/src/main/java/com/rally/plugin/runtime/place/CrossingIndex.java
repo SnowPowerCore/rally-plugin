@@ -3,7 +3,6 @@ package com.rally.plugin.runtime.place;
 import com.rally.core.model.BlockRef;
 import com.rally.core.model.MarkerKind;
 import com.rally.core.model.RaceDefinition;
-
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -11,19 +10,19 @@ import java.util.Map;
 import java.util.Optional;
 
 /**
- * Precomputed O(1) lookup from world block coordinates to the marker line
- * they belong to. Rebuilt on demand from race definitions; never touched on
- * the movement hot path except for plain hash lookups.
+ * Precomputed O(1) lookup from world block coordinates to the marker line they belong to. Rebuilt
+ * on demand from race definitions; never touched on the movement hot path except for plain hash
+ * lookups.
  */
 public final class CrossingIndex {
 
     /** Bukkit-style packed block position: x<<38 | z<<12 | y. */
     private final Map<String, Map<Long, MarkerCodec.MarkerDescriptor>> byWorld = new HashMap<>();
+
     /** Column index by packed x<<26|z: all marker descriptors with their Y. */
     private final Map<String, Map<Long, List<ColumnEntry>>> columnsByWorld = new HashMap<>();
 
-    public record ColumnEntry(int y, MarkerCodec.MarkerDescriptor marker) {
-    }
+    public record ColumnEntry(int y, MarkerCodec.MarkerDescriptor marker) {}
 
     public void rebuild(Map<String, RaceDefinition> races) {
         byWorld.clear();
@@ -36,12 +35,14 @@ public final class CrossingIndex {
                 for (BlockRef block : line.blocks()) {
                     MarkerKind kind = line.kind();
                     MarkerCodec.MarkerDescriptor descriptor =
-                        new MarkerCodec.MarkerDescriptor(race.id(), kind, line.index());
+                            new MarkerCodec.MarkerDescriptor(race.id(), kind, line.index());
                     byWorld.computeIfAbsent(block.world(), w -> new HashMap<>())
-                        .put(pack(block.x(), block.y(), block.z()), descriptor);
-                    columnsByWorld.computeIfAbsent(block.world(), w -> new HashMap<>())
-                        .computeIfAbsent(packColumn(block.x(), block.z()), c -> new ArrayList<>())
-                        .add(new ColumnEntry(block.y(), descriptor));
+                            .put(pack(block.x(), block.y(), block.z()), descriptor);
+                    columnsByWorld
+                            .computeIfAbsent(block.world(), w -> new HashMap<>())
+                            .computeIfAbsent(
+                                    packColumn(block.x(), block.z()), c -> new ArrayList<>())
+                            .add(new ColumnEntry(block.y(), descriptor));
                 }
             }
         }

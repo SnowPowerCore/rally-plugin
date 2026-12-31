@@ -38,7 +38,10 @@ public final class LeatherArmorMetaApplier implements ItemMetaApplier {
         }
         if (value.matches("\\{\\s*\\d+\\s*,\\s*\\d+\\s*,\\s*\\d+\\s*\\}")) {
             String[] parts = value.replaceAll("[{} ]", "").split(",");
-            return Color.fromRGB(Integer.parseInt(parts[0]), Integer.parseInt(parts[1]), Integer.parseInt(parts[2]));
+            return Color.fromRGB(
+                    Integer.parseInt(parts[0]),
+                    Integer.parseInt(parts[1]),
+                    Integer.parseInt(parts[2]));
         }
         return null;
     }

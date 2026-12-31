@@ -18,3 +18,8 @@ gradlew text eol=lf
 *.jpeg binary
 *.gif binary
 *.ico binary
+
+# Spotless-managed sources stay LF so spotlessCheck is deterministic
+# on every platform (autocrlf must not re-materialize CRLF here).
+*.java text eol=lf
+*.gradle.kts text eol=lf

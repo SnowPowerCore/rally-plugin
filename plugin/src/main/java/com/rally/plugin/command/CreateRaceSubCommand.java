@@ -1,10 +1,9 @@
 package com.rally.plugin.command;
 
-import com.rally.plugin.ui.render.SetupRenderer;
 import com.rally.plugin.runtime.Messages;
-import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.ui.RaceUiService;
+import com.rally.plugin.ui.render.SetupRenderer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.bukkit.command.CommandSender;
@@ -37,10 +36,11 @@ public final class CreateRaceSubCommand extends RallySubCommand {
         String id = RaceManager.normalize(name);
         if (races.create(name)) {
             // The creator becomes the race owner — only they manage the race.
-            races.get(id).ifPresent(race -> {
-                race.setOwner(player.getUniqueId(), player.getName());
-                races.save(race);
-            });
+            races.get(id)
+                    .ifPresent(race -> {
+                        race.setOwner(player.getUniqueId(), player.getName());
+                        races.save(race);
+                    });
             sender.sendMessage(loc.format("race_created", "{race}", name));
             ui.open(player, SetupRenderer.INVENTORY_ID, id, 0);
         } else {

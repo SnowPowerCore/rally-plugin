@@ -1,23 +1,20 @@
 package com.rally.infrastructure.parse;
 
+import java.util.Locale;
+import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.EntityType;
 
-import java.util.Locale;
-import java.util.Optional;
-
 /**
- * Resolves Material and Enchantment names as written in JSON configs:
- * plain enum names ("DIAMOND_SWORD") or namespaced forms
- * ("minecraft:diamond_sword"). Keyed lookups only — no string switches in
- * call sites.
+ * Resolves Material and Enchantment names as written in JSON configs: plain enum names
+ * ("DIAMOND_SWORD") or namespaced forms ("minecraft:diamond_sword"). Keyed lookups only — no string
+ * switches in call sites.
  */
 public final class Materials {
 
-    private Materials() {
-    }
+    private Materials() {}
 
     public static Optional<Material> material(String raw) {
         if (raw == null || raw.isBlank()) {

@@ -4,7 +4,6 @@ import com.rally.core.RallyConstants;
 import com.rally.core.model.RaceDefinition;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
-import com.rally.plugin.ui.RaceUiService;
 import com.rally.plugin.ui.UiComponents;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -36,7 +35,8 @@ public final class RacersAddedRenderer implements InventoryRenderer {
     }
 
     @Override
-    public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+    public void render(
+            Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         int slot = 0;
         int limit = inventory.getSize() - 9;
         for (var racer : race.racers()) {
@@ -48,11 +48,20 @@ public final class RacersAddedRenderer implements InventoryRenderer {
                 if (meta instanceof org.bukkit.inventory.meta.SkullMeta skull) {
                     skull.setOwningPlayer(Bukkit.getOfflinePlayer(racer.playerId()));
                 }
-                ui.rename(head, messages.forPlayer(player).text("racers_added_entry", "{player}", racer.name()));
-                meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
-                    PersistentDataType.STRING, "toggle_racer");
-                meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.RACER_UUID_PDC_KEY),
-                    PersistentDataType.STRING, racer.playerId().toString());
+                ui.rename(
+                        head,
+                        messages.forPlayer(player)
+                                .text("racers_added_entry", "{player}", racer.name()));
+                meta.getPersistentDataContainer()
+                        .set(
+                                RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
+                                PersistentDataType.STRING,
+                                "toggle_racer");
+                meta.getPersistentDataContainer()
+                        .set(
+                                RallyConstants.key(RallyConstants.RACER_UUID_PDC_KEY),
+                                PersistentDataType.STRING,
+                                racer.playerId().toString());
             });
             inventory.setItem(slot, head);
             slot++;

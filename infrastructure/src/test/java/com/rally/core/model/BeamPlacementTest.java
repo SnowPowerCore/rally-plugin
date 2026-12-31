@@ -1,10 +1,9 @@
 package com.rally.core.model;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.Set;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class BeamPlacementTest {
 
@@ -89,15 +88,18 @@ class BeamPlacementTest {
     @Test
     void markerYIsClampedToWorldBounds() {
         Set<Integer> ground = Set.of(319, 318, 317, -64);
-        assertThat(BeamPlacement.burialY(10_000, MIN, MAX_EXCLUSIVE, solidAt(ground))).isEqualTo(318);
+        assertThat(BeamPlacement.burialY(10_000, MIN, MAX_EXCLUSIVE, solidAt(ground)))
+                .isEqualTo(318);
 
         Set<Integer> floorOnly = Set.of(MIN, MIN + 1);
-        assertThat(BeamPlacement.burialY(-10_000, MIN, MAX_EXCLUSIVE, solidAt(floorOnly))).isEqualTo(MIN);
+        assertThat(BeamPlacement.burialY(-10_000, MIN, MAX_EXCLUSIVE, solidAt(floorOnly)))
+                .isEqualTo(MIN);
     }
 
     @Test
     void thinGroundAtWorldBottomSettlesAtMinimum() {
         // Single solid block at MIN+5, nothing solid below it.
-        assertThat(BeamPlacement.burialY(MIN + 5, MIN, MAX_EXCLUSIVE, y -> y == MIN + 5)).isEqualTo(MIN);
+        assertThat(BeamPlacement.burialY(MIN + 5, MIN, MAX_EXCLUSIVE, y -> y == MIN + 5))
+                .isEqualTo(MIN);
     }
 }

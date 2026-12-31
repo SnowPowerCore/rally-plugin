@@ -5,7 +5,6 @@ import com.rally.core.model.RaceStage;
 import com.rally.infrastructure.storage.RaceRepository;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
@@ -13,8 +12,8 @@ import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
- * In-memory race definitions backed by the JSON repository. Owns the
- * id-normalization rule; all mutations save immediately (small files).
+ * In-memory race definitions backed by the JSON repository. Owns the id-normalization rule; all
+ * mutations save immediately (small files).
  */
 @Singleton
 public final class RaceManager {
@@ -24,7 +23,7 @@ public final class RaceManager {
     private final Map<String, RaceDefinition> races = new LinkedHashMap<>();
     private final java.util.List<Runnable> changeListeners = new java.util.ArrayList<>();
     private final java.util.List<java.util.function.Consumer<RaceDefinition>> deleteListeners =
-        new java.util.ArrayList<>();
+            new java.util.ArrayList<>();
 
     @Inject
     public RaceManager(RaceRepository repository, Logger logger) {
@@ -38,10 +37,10 @@ public final class RaceManager {
     }
 
     /**
-     * Fired after a race was deleted, receiving the removed definition. After
-     * the change listeners have dropped their per-race state, this is the only
-     * place that can still compensate state keyed by the definition itself
-     * (its racers' sidebars, its countdown task, its persisted runs).
+     * Fired after a race was deleted, receiving the removed definition. After the change listeners
+     * have dropped their per-race state, this is the only place that can still compensate state
+     * keyed by the definition itself (its racers' sidebars, its countdown task, its persisted
+     * runs).
      */
     public void addDeleteListener(java.util.function.Consumer<RaceDefinition> listener) {
         deleteListeners.add(listener);
@@ -54,13 +53,11 @@ public final class RaceManager {
     }
 
     /**
-     * Re-reads every race definition from disk and fires the change
-     * listeners, so all downstream caches (crossing index, beacon lights,
-     * run state, countdowns) rebuild against exactly what is on disk. A race
-     * whose folder was removed outside the plugin is therefore dropped from
-     * memory cleanly on the next load — including a manual deletion plus
-     * {@code /rally reload}. At plugin enable the listeners are not yet
-     * registered, making the fire a no-op there.
+     * Re-reads every race definition from disk and fires the change listeners, so all downstream
+     * caches (crossing index, beacon lights, run state, countdowns) rebuild against exactly what is
+     * on disk. A race whose folder was removed outside the plugin is therefore dropped from memory
+     * cleanly on the next load — including a manual deletion plus {@code /rally reload}. At plugin
+     * enable the listeners are not yet registered, making the fire a no-op there.
      */
     public void load() {
         races.clear();
@@ -122,10 +119,9 @@ public final class RaceManager {
     }
 
     /**
-     * Atomically moves the race into RUNNING — the single-RUNNING-slot rule:
-     * at most one rally race may be active at a time. The slot check and the
-     * stage write happen under the manager lock, so two concurrent starts
-     * (command, stage button) can never both win. Only a READY race can be
+     * Atomically moves the race into RUNNING — the single-RUNNING-slot rule: at most one rally race
+     * may be active at a time. The slot check and the stage write happen under the manager lock, so
+     * two concurrent starts (command, stage button) can never both win. Only a READY race can be
      * activated; false leaves the race untouched.
      */
     public synchronized boolean activate(String raceId) {
@@ -159,6 +155,8 @@ public final class RaceManager {
     }
 
     public static String normalize(String name) {
-        return name == null ? "" : name.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "-");
+        return name == null
+                ? ""
+                : name.trim().toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9_-]", "-");
     }
 }

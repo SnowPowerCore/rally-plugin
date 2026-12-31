@@ -6,8 +6,8 @@ import com.rally.plugin.ui.render.CaptureAdjustRenderer;
 import jakarta.inject.Inject;
 
 /**
- * Base for the ± number-adjust actions: the open layout decides whether
- * checkpoints or the capture area is being edited.
+ * Base for the ± number-adjust actions: the open layout decides whether checkpoints or the capture
+ * area is being edited.
  */
 public abstract class AbstractNumberAdjustAction implements EditorAction {
 
@@ -26,15 +26,16 @@ public abstract class AbstractNumberAdjustAction implements EditorAction {
     public void execute(EditorActionContext context) {
         var holder = context.holder();
         boolean capture = CaptureAdjustRenderer.INVENTORY_ID.equals(holder.layoutId());
-        races.get(context.raceId()).ifPresent(race -> {
-            if (capture) {
-                race.setCaptureAreaY(clamp(race.captureAreaY() + delta()));
-            } else {
-                race.setCheckpointCount(clamp(race.checkpointCount() + delta()));
-            }
-            races.save(race);
-            ui.open(context.player(), holder.layoutId(), race.id(), 0);
-        });
+        races.get(context.raceId())
+                .ifPresent(race -> {
+                    if (capture) {
+                        race.setCaptureAreaY(clamp(race.captureAreaY() + delta()));
+                    } else {
+                        race.setCheckpointCount(clamp(race.checkpointCount() + delta()));
+                    }
+                    races.save(race);
+                    ui.open(context.player(), holder.layoutId(), race.id(), 0);
+                });
     }
 
     private static int clamp(int value) {

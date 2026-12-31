@@ -8,9 +8,9 @@ import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 
 /**
- * Toggles the race's sidebar leaderboard. When clicked inside Race Misc, the
- * inventory is re-rendered so the ingot reflects the new state; the same
- * item in Race Setup (or anywhere else) just toggles in place.
+ * Toggles the race's sidebar leaderboard. When clicked inside Race Misc, the inventory is
+ * re-rendered so the ingot reflects the new state; the same item in Race Setup (or anywhere else)
+ * just toggles in place.
  */
 @Singleton
 public final class ToggleLeaderboardAction implements EditorAction {
@@ -28,15 +28,22 @@ public final class ToggleLeaderboardAction implements EditorAction {
 
     @Override
     public void execute(EditorActionContext context) {
-        races.get(context.raceId()).ifPresent(race -> {
-            race.setLeaderboardEnabled(!race.isLeaderboardEnabled());
-            races.save(race);
-            context.player().sendMessage(messages.forPlayer(context.player()).format(
-                race.isLeaderboardEnabled() ? "leaderboard_on" : "leaderboard_off",
-                "{race}", race.name()));
-            if (MiscRenderer.INVENTORY_ID.equals(context.holder().layoutId())) {
-                ui.open(context.player(), context.holder().layoutId(), race.id(), 0);
-            }
-        });
+        races.get(context.raceId())
+                .ifPresent(race -> {
+                    race.setLeaderboardEnabled(!race.isLeaderboardEnabled());
+                    races.save(race);
+                    context.player()
+                            .sendMessage(
+                                    messages.forPlayer(context.player())
+                                            .format(
+                                                    race.isLeaderboardEnabled()
+                                                            ? "leaderboard_on"
+                                                            : "leaderboard_off",
+                                                    "{race}",
+                                                    race.name()));
+                    if (MiscRenderer.INVENTORY_ID.equals(context.holder().layoutId())) {
+                        ui.open(context.player(), context.holder().layoutId(), race.id(), 0);
+                    }
+                });
     }
 }

@@ -5,6 +5,12 @@ import com.rally.plugin.runtime.Settings;
 import com.rally.plugin.ui.RaceUiService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.Map;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Logger;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
 import org.bukkit.Bukkit;
@@ -16,30 +22,25 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
-import java.util.concurrent.atomic.AtomicReference;
-import java.util.logging.Logger;
-
 /**
- * Captures the next chat message of a player and routes it to the active
- * prompt — the omega-racing pattern: every capture is token-guarded and
- * self-cancelling. A repeating runnable renders an action-bar countdown and
- * auto-cancels the prompt when it expires (closing cleanly instead of
- * listening forever); Paper fires chat asynchronously, so the handler
- * re-dispatches onto the main thread with a token check that drops late
- * events for prompts that already ended.
+ * Captures the next chat message of a player and routes it to the active prompt — the omega-racing
+ * pattern: every capture is token-guarded and self-cancelling. A repeating runnable renders an
+ * action-bar countdown and auto-cancels the prompt when it expires (closing cleanly instead of
+ * listening forever); Paper fires chat asynchronously, so the handler re-dispatches onto the main
+ * thread with a token check that drops late events for prompts that already ended.
  */
 @Singleton
 public final class ChatPromptManager implements Listener {
 
     public static final String CANCEL_KEYWORD = "cancel";
 
-    private record Capture(String raceId, ChatPrompt prompt, long expiresAtMillis, long token,
-                           BukkitTask actionBarTask, Messages.Localized loc) {
-    }
+    private record Capture(
+            String raceId,
+            ChatPrompt prompt,
+            long expiresAtMillis,
+            long token,
+            BukkitTask actionBarTask,
+            Messages.Localized loc) {}
 
     private final Map<UUID, Capture> captures = new ConcurrentHashMap<>();
     private final AtomicLong tokens = new AtomicLong();
@@ -50,7 +51,12 @@ public final class ChatPromptManager implements Listener {
     private final JavaPlugin plugin;
 
     @Inject
-    public ChatPromptManager(Logger logger, Messages messages, Settings settings, RaceUiService ui, JavaPlugin plugin) {
+    public ChatPromptManager(
+            Logger logger,
+            Messages messages,
+            Settings settings,
+            RaceUiService ui,
+            JavaPlugin plugin) {
         this.logger = logger;
         this.messages = messages;
         this.settings = settings;
@@ -68,23 +74,36 @@ public final class ChatPromptManager implements Listener {
         long expiresAtMillis = System.currentTimeMillis() + settings.promptTimeoutTicks() * 50L;
         AtomicReference<BukkitTask> actionBarRef = new AtomicReference<>();
 
-        BukkitTask actionBar = Bukkit.getScheduler().runTaskTimer(plugin, () -> {
-            Capture current = captures.get(playerId);
-            if (current == null || current.token() != token) {
-                cancelQuietly(actionBarRef.get()); // stale task — self-cancel
-                return;
-            }
-            long millisLeft = current.expiresAtMillis() - System.currentTimeMillis();
-            if (millisLeft <= 0L) {
-                cancelQuietly(actionBarRef.get());
-                expire(playerId, current);
-                return;
-            }
-            long secondsLeft = (millisLeft + 999L) / 1000L;
-            player.sendActionBar(current.loc().format("prompt_countdown",
-                "{seconds}", String.valueOf(secondsLeft),
-                "{keyword}", CANCEL_KEYWORD));
-        }, 0L, 20L);
+        BukkitTask actionBar =
+                Bukkit.getScheduler()
+                        .runTaskTimer(
+                                plugin,
+                                () -> {
+                                    Capture current = captures.get(playerId);
+                                    if (current == null || current.token() != token) {
+                                        cancelQuietly(
+                                                actionBarRef.get()); // stale task — self-cancel
+                                        return;
+                                    }
+                                    long millisLeft =
+                                            current.expiresAtMillis() - System.currentTimeMillis();
+                                    if (millisLeft <= 0L) {
+                                        cancelQuietly(actionBarRef.get());
+                                        expire(playerId, current);
+                                        return;
+                                    }
+                                    long secondsLeft = (millisLeft + 999L) / 1000L;
+                                    player.sendActionBar(
+                                            current.loc()
+                                                    .format(
+                                                            "prompt_countdown",
+                                                            "{seconds}",
+                                                            String.valueOf(secondsLeft),
+                                                            "{keyword}",
+                                                            CANCEL_KEYWORD));
+                                },
+                                0L,
+                                20L);
         actionBarRef.set(actionBar);
 
         captures.put(playerId, new Capture(raceId, prompt, expiresAtMillis, token, actionBar, loc));
@@ -173,9 +192,10 @@ public final class ChatPromptManager implements Listener {
     }
 
     private void reopen(Player player, Capture current, String nextInventoryId) {
-        String inventoryId = nextInventoryId != null && !nextInventoryId.isBlank()
-            ? nextInventoryId
-            : current.prompt().reopenInventoryId();
+        String inventoryId =
+                nextInventoryId != null && !nextInventoryId.isBlank()
+                        ? nextInventoryId
+                        : current.prompt().reopenInventoryId();
         if (inventoryId != null) {
             ui.open(player, inventoryId, current.raceId(), 0);
         }

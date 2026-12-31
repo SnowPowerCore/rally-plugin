@@ -6,9 +6,8 @@ import com.rally.plugin.ui.RaceUiService;
 import com.rally.plugin.ui.render.BlocksRenderer;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.bukkit.persistence.PersistentDataType;
-
 import java.util.Optional;
+import org.bukkit.persistence.PersistentDataType;
 
 /** Opens the block picker for the marker kind carried in the item's PDC. */
 @Singleton
@@ -23,10 +22,15 @@ public final class OpenBlocksAction implements EditorAction {
 
     @Override
     public void execute(EditorActionContext context) {
-        String kind = Optional.ofNullable(context.clicked().getItemMeta())
-            .map(meta -> meta.getPersistentDataContainer().get(
-                RallyConstants.key(RallyConstants.BLOCK_KIND_PDC_KEY), PersistentDataType.STRING))
-            .orElse(MarkerKind.START.name());
+        String kind =
+                Optional.ofNullable(context.clicked().getItemMeta())
+                        .map(meta ->
+                                meta.getPersistentDataContainer()
+                                        .get(
+                                                RallyConstants.key(
+                                                        RallyConstants.BLOCK_KIND_PDC_KEY),
+                                                PersistentDataType.STRING))
+                        .orElse(MarkerKind.START.name());
         ui.open(context.player(), BlocksRenderer.INVENTORY_ID, context.raceId(), 0, kind);
     }
 }

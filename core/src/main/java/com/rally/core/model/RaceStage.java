@@ -1,8 +1,8 @@
 package com.rally.core.model;
 
 /**
- * Lifecycle stage of a race. Explicit transitions are performed by the
- * stage service (command or setup UI), with compensations on errors.
+ * Lifecycle stage of a race. Explicit transitions are performed by the stage service (command or
+ * setup UI), with compensations on errors.
  */
 public enum RaceStage {
     /** Being configured in the setup inventory; crossings are ignored. */

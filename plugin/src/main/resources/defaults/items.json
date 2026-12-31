@@ -396,8 +396,8 @@
     },
     "loreLocales": {
       "ru": [
-        "&7Цвет луча #808080 — ванильный",
-        "&7луч «идущего теста»."
+        "&7Приглушённый серый луч",
+        "&7(#808080)."
       ],
       "tr": [
         "&7Işık rengi #808080 — vanilya",
@@ -424,8 +424,8 @@
     },
     "loreLocales": {
       "ru": [
-        "&7Цвет луча #00ff00 — ванильный",
-        "&7луч «успешного теста»."
+        "&7Классический зелёный луч",
+        "&7(#00ff00)."
       ],
       "tr": [
         "&7Işık rengi #00ff00 — vanilya",
@@ -452,8 +452,8 @@
     },
     "loreLocales": {
       "ru": [
-        "&7Цвет луча #ff0000 — ванильный",
-        "&7луч «проваленного теста»."
+        "&7Яркий красный луч",
+        "&7(#ff0000)."
       ],
       "tr": [
         "&7Işık rengi #ff0000 — vanilya",
@@ -575,6 +575,58 @@
       "editorAction": "open_blocks",
       "blockKind": "CHECKPOINT"
     }
+  },
+  {
+    "id": "rally_ui_vehicles",
+    "referenceId": "rally:ui/vehicles",
+    "material": "SADDLE",
+    "name": "&eVehicles",
+    "lore": [
+      "&7View the vehicle types allowed",
+      "&7in this race, or add new ones."
+    ],
+    "nameLocales": {
+      "ru": "&eТранспорт",
+      "tr": "&eTaşıtlar"
+    },
+    "loreLocales": {
+      "ru": [
+        "&7Просмотр разрешённых типов",
+        "&7транспорта и добавление новых."
+      ],
+      "tr": [
+        "&7Bu yarışta izinli taşıt tiplerini",
+        "&7görüntüleyin veya yenilerini ekleyin."
+      ]
+    },
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_vehicles"}
+  },
+  {
+    "id": "rally_ui_vehicle_add",
+    "referenceId": "rally:ui/vehicle_add",
+    "material": "SADDLE",
+    "name": "&aAdd Vehicle",
+    "lore": ["&7Pick a vehicle type to allow", "&7in this race."],
+    "nameLocales": {
+      "ru": "&aДобавить транспорт",
+      "tr": "&aTaşıt ekle"
+    },
+    "loreLocales": {
+      "ru": ["&7Выберите тип транспорта,", "&7разрешённый в этой гонке."],
+      "tr": ["&7Bu yarışa izinli olacak taşıt", "&7tipini seçin."]
+    },
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_vehicle_types"}
+  },
+  {
+    "id": "rally_ui_vehicles_back",
+    "referenceId": "rally:ui/vehicles_back",
+    "material": "ARROW",
+    "name": "&cBack",
+    "nameLocales": {
+      "ru": "&cНазад",
+      "tr": "&cGeri"
+    },
+    "additionalInfo": {"editorAction": "open_inventory", "layoutId": "rally_vehicles"}
   },
   {
     "id": "rally_ui_stats_info",

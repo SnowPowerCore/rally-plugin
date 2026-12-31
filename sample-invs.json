@@ -36,6 +36,31 @@
     ]
   },
   {
+    "id": "rally_vehicles",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&eVehicles: {race}",
+    "titleLocales": {"ru": "&eТранспорт: {race}", "tr": "&eTaşıtlar: {race}"},
+    "items": [
+      {"slot": 45, "referenceId": "rally:ui/back"},
+      {"slot": 48, "referenceId": "rally:ui/page_prev"},
+      {"slot": 49, "referenceId": "rally:ui/vehicle_add"},
+      {"slot": 50, "referenceId": "rally:ui/page_next"}
+    ]
+  },
+  {
+    "id": "rally_vehicle_types",
+    "type": "CHEST",
+    "size": 54,
+    "name": "&eAdd Vehicle: {race}",
+    "titleLocales": {"ru": "&eДобавить транспорт: {race}", "tr": "&eTaşıt ekle: {race}"},
+    "items": [
+      {"slot": 45, "referenceId": "rally:ui/vehicles_back"},
+      {"slot": 48, "referenceId": "rally:ui/page_prev"},
+      {"slot": 50, "referenceId": "rally:ui/page_next"}
+    ]
+  },
+  {
     "id": "rally_beacon_color",
     "type": "CHEST",
     "size": 27,

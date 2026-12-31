@@ -6,7 +6,6 @@ import com.rally.infrastructure.storage.JsonStore;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
-
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -17,14 +16,13 @@ import java.util.Optional;
 import java.util.logging.Logger;
 
 /**
- * Loads inventory layouts from {@code invs.json} (inv-holder compatible
- * schema). Layouts define furniture; data rows are rendered at runtime.
+ * Loads inventory layouts from {@code invs.json} (inv-holder compatible schema). Layouts define
+ * furniture; data rows are rendered at runtime.
  */
 @Singleton
 public final class InventoryLoader {
 
-    private static final Type LIST_TYPE = new TypeToken<List<InventoryDefinition>>() {
-    }.getType();
+    private static final Type LIST_TYPE = new TypeToken<List<InventoryDefinition>>() {}.getType();
 
     private final Map<String, InventoryDefinition> byId = new LinkedHashMap<>();
     private final JsonStore json;

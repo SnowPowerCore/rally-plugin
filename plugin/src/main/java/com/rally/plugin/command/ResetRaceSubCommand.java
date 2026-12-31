@@ -1,10 +1,10 @@
 package com.rally.plugin.command;
 
+import com.rally.infrastructure.storage.ResultsRepository;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceAccess;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.run.RaceRunService;
-import com.rally.infrastructure.storage.ResultsRepository;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
 import org.bukkit.command.CommandSender;
@@ -19,7 +19,8 @@ public final class ResetRaceSubCommand extends RallySubCommand {
     private final Messages messages;
 
     @Inject
-    public ResetRaceSubCommand(RaceManager races, RaceRunService runs, ResultsRepository results, Messages messages) {
+    public ResetRaceSubCommand(
+            RaceManager races, RaceRunService runs, ResultsRepository results, Messages messages) {
         super("reset");
         this.races = races;
         this.runs = runs;
@@ -52,7 +53,7 @@ public final class ResetRaceSubCommand extends RallySubCommand {
     @Override
     public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
         return races.all().keySet().stream()
-            .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
-            .toList();
+                .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
+                .toList();
     }
 }

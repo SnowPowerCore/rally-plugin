@@ -5,14 +5,13 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Locale-code resolution shared by messages, items and inventory titles:
- * exact code ({@code ru}), then language prefix ({@code ru_ru} → {@code ru}),
- * then the given fallback. English is the implicit fallback of every config.
+ * Locale-code resolution shared by messages, items and inventory titles: exact code ({@code ru}),
+ * then language prefix ({@code ru_ru} → {@code ru}), then the given fallback. English is the
+ * implicit fallback of every config.
  */
 public final class Locales {
 
-    private Locales() {
-    }
+    private Locales() {}
 
     /** Best matching value of the map for the locale, or the fallback. */
     public static String pick(Map<String, String> map, String locale, String fallback) {
@@ -21,7 +20,8 @@ public final class Locales {
     }
 
     /** Best matching list of the map for the locale, or the fallback. */
-    public static List<String> pickList(Map<String, List<String>> map, String locale, List<String> fallback) {
+    public static List<String> pickList(
+            Map<String, List<String>> map, String locale, List<String> fallback) {
         String match = pickKey(map, locale);
         return match == null ? fallback : map.get(match);
     }

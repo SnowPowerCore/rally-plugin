@@ -18,7 +18,11 @@ public abstract class AbstractPageAction implements EditorAction {
     @Override
     public void execute(EditorActionContext context) {
         var holder = context.holder();
-        ui.open(context.player(), holder.layoutId(), context.raceId(),
-            Math.max(0, holder.page() + delta()), holder.arg());
+        ui.open(
+                context.player(),
+                holder.layoutId(),
+                context.raceId(),
+                Math.max(0, holder.page() + delta()),
+                holder.arg());
     }
 }

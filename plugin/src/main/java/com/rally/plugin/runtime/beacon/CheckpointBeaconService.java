@@ -1,7 +1,7 @@
 package com.rally.plugin.runtime.beacon;
 
-import com.rally.core.model.BeamPlacement;
 import com.rally.core.model.BeaconColor;
+import com.rally.core.model.BeamPlacement;
 import com.rally.core.model.BlockRef;
 import com.rally.core.model.MarkerEndpoints;
 import com.rally.core.model.MarkerKind;
@@ -12,6 +12,11 @@ import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.Settings;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
@@ -19,36 +24,27 @@ import org.bukkit.entity.Player;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.ArrayList;
-import java.util.LinkedHashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.UUID;
-
 /**
  * Owns which single marker is lit for each racer of each rally race.
  *
- * Invariant (enforced at this layer, not by callers): {@link #litByRace} is
- * the only mutable state and maps {@code raceId -> racerId -> exactly one
- * {@link LitTarget}}. Every mutation goes through the synchronized
- * {@link #switchTarget}/{@link #clear}/{@link #clearRace}/{@link #clearAll}
- * methods, which hide the previous beam and show the next one in one step on
- * the main thread — a racer can therefore never have two lit markers, and
- * the switch is atomic for the viewer.
+ * <p>Invariant (enforced at this layer, not by callers): {@link #litByRace} is the only mutable
+ * state and maps {@code raceId -> racerId -> exactly one {@link LitTarget}}. Every mutation goes
+ * through the synchronized {@link #switchTarget}/{@link #clear}/{@link #clearRace}/{@link
+ * #clearAll} methods, which hide the previous beam and show the next one in one step on the main
+ * thread — a racer can therefore never have two lit markers, and the switch is atomic for the
+ * viewer.
  *
- * Beams are only rendered for the racer itself (not spectators), survive
- * disconnects (keyed by UUID, re-asserted on join) and are re-sent at a low
- * configured rate so chunk reloads cannot permanently swallow them.
+ * <p>Beams are only rendered for the racer itself (not spectators), survive disconnects (keyed by
+ * UUID, re-asserted on join) and are re-sent at a low configured rate so chunk reloads cannot
+ * permanently swallow them.
  */
 @Singleton
 public final class CheckpointBeaconService {
 
-    public record BeamPosition(String world, int x, int y, int z) {
-    }
+    public record BeamPosition(String world, int x, int y, int z) {}
 
     /** The marker a racer has to reach next, with its precomputed beam columns. */
-    public record LitTarget(MarkerKind kind, int index, List<BeamPosition> beams) {
-    }
+    public record LitTarget(MarkerKind kind, int index, List<BeamPosition> beams) {}
 
     private final RaceManager races;
     private final TestInstanceBeams beams;
@@ -57,13 +53,15 @@ public final class CheckpointBeaconService {
 
     /** The one lit target per racer per race — the authoritative state. */
     private final Map<String, Map<UUID, LitTarget>> litByRace = new LinkedHashMap<>();
+
     /** Precomputed beam columns per marker line; invalidated on race changes. */
     private final Map<String, Map<String, List<BeamPosition>>> beamCache = new LinkedHashMap<>();
 
     private BukkitTask assertTask;
 
     @Inject
-    public CheckpointBeaconService(RaceManager races, TestInstanceBeams beams, Settings settings, JavaPlugin plugin) {
+    public CheckpointBeaconService(
+            RaceManager races, TestInstanceBeams beams, Settings settings, JavaPlugin plugin) {
         this.races = races;
         this.beams = beams;
         this.settings = settings;
@@ -86,8 +84,8 @@ public final class CheckpointBeaconService {
     }
 
     /**
-     * Re-lights the correct target for a run restored from persisted state
-     * (restart compensation keeps runs, but the in-memory lights are gone).
+     * Re-lights the correct target for a run restored from persisted state (restart compensation
+     * keeps runs, but the in-memory lights are gone).
      */
     public void resumeLighting(RaceDefinition race, UUID racerId, int checkpointsPassed) {
         switchTarget(race, racerId, targetAfter(race, checkpointsPassed));
@@ -96,7 +94,8 @@ public final class CheckpointBeaconService {
     public void start() {
         stop();
         int period = settings.beaconRefreshPeriodTicks();
-        assertTask = Bukkit.getScheduler().runTaskTimer(plugin, this::assertVisible, period, period);
+        assertTask =
+                Bukkit.getScheduler().runTaskTimer(plugin, this::assertVisible, period, period);
     }
 
     public void stop() {
@@ -107,10 +106,9 @@ public final class CheckpointBeaconService {
     }
 
     /**
-     * Re-sends the fake packets for every lit target. Chunk reloads (leaving
-     * and re-entering the area, reconnects) silently discard client-side
-     * block entities, so a low-rate re-assert keeps beams visible without
-     * tracking client chunk state. Two packets per racer — negligible.
+     * Re-sends the fake packets for every lit target. Chunk reloads (leaving and re-entering the
+     * area, reconnects) silently discard client-side block entities, so a low-rate re-assert keeps
+     * beams visible without tracking client chunk state. Two packets per racer — negligible.
      */
     private void assertVisible() {
         if (!beams.available() || litByRace.isEmpty()) {
@@ -138,16 +136,17 @@ public final class CheckpointBeaconService {
     }
 
     /**
-     * Single atomic mutation point. {@code next == null} clears the light.
-     * The map write and the hide/show packet pair happen under the same lock
-     * on the main thread, so the visible state never shows two markers.
+     * Single atomic mutation point. {@code next == null} clears the light. The map write and the
+     * hide/show packet pair happen under the same lock on the main thread, so the visible state
+     * never shows two markers.
      */
     private synchronized void switchTarget(RaceDefinition race, UUID racerId, LitTarget next) {
         if (next == null) {
             clear(race.id(), racerId);
             return;
         }
-        Map<UUID, LitTarget> byRacer = litByRace.computeIfAbsent(race.id(), k -> new LinkedHashMap<>());
+        Map<UUID, LitTarget> byRacer =
+                litByRace.computeIfAbsent(race.id(), k -> new LinkedHashMap<>());
         LitTarget previous = byRacer.put(racerId, next);
         if (previous != null && previous.equals(next)) {
             byRacer.put(racerId, previous);
@@ -209,8 +208,8 @@ public final class CheckpointBeaconService {
     }
 
     /**
-     * Race definitions changed (save, marker edit, delete): recompute beam
-     * columns lazily and remove lights of races that no longer exist.
+     * Race definitions changed (save, marker edit, delete): recompute beam columns lazily and
+     * remove lights of races that no longer exist.
      */
     public synchronized void racesChanged(Map<String, RaceDefinition> all) {
         beamCache.clear();
@@ -237,8 +236,9 @@ public final class CheckpointBeaconService {
 
     private List<BeamPosition> beamPositions(RaceDefinition race, MarkerLine line) {
         String cacheKey = line.kind().name() + ":" + line.index();
-        return beamCache.computeIfAbsent(race.id(), k -> new LinkedHashMap<>())
-            .computeIfAbsent(cacheKey, k -> computeBeamPositions(line));
+        return beamCache
+                .computeIfAbsent(race.id(), k -> new LinkedHashMap<>())
+                .computeIfAbsent(cacheKey, k -> computeBeamPositions(line));
     }
 
     /** Beam columns at the line's left/right endpoints, one Y scan per endpoint. */
@@ -249,23 +249,27 @@ public final class CheckpointBeaconService {
             if (world == null) {
                 continue;
             }
-            positions.add(new BeamPosition(endpoint.world(), endpoint.x(), beamY(world, endpoint), endpoint.z()));
+            positions.add(
+                    new BeamPosition(
+                            endpoint.world(), endpoint.x(), beamY(world, endpoint), endpoint.z()));
         }
         return positions;
     }
 
     /**
-     * Y of the fake beacon block in a column via {@link BeamPlacement}: one
-     * block below the true ground of the column (anything without collision
-     * is skipped scanning down from the marker — air, fluids, plants, snow
-     * layers, decorations), with thin ground skipped so the block always
-     * rests on solid ground and can never hang in air or fluid. If a column
-     * has no solid ground at all, the beacon settles at the world minimum —
-     * the bedrock floor, i.e. below every real ground block.
+     * Y of the fake beacon block in a column via {@link BeamPlacement}: one block below the true
+     * ground of the column (anything without collision is skipped scanning down from the marker —
+     * air, fluids, plants, snow layers, decorations), with thin ground skipped so the block always
+     * rests on solid ground and can never hang in air or fluid. If a column has no solid ground at
+     * all, the beacon settles at the world minimum — the bedrock floor, i.e. below every real
+     * ground block.
      */
     private int beamY(World world, BlockRef block) {
-        return BeamPlacement.burialY(block.y(), world.getMinHeight(), world.getMaxHeight(),
-            y -> world.getBlockAt(block.x(), y, block.z()).isSolid());
+        return BeamPlacement.burialY(
+                block.y(),
+                world.getMinHeight(),
+                world.getMaxHeight(),
+                y -> world.getBlockAt(block.x(), y, block.z()).isSolid());
     }
 
     private void show(Player viewer, LitTarget target, BeaconColor color) {

@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -16,8 +15,8 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /**
- * Single file read/write path for all JSON storage: pretty printing, UTF-8,
- * parent directory creation, and logged (never silently swallowed) errors.
+ * Single file read/write path for all JSON storage: pretty printing, UTF-8, parent directory
+ * creation, and logged (never silently swallowed) errors.
  */
 @Singleton
 public final class JsonStore {
@@ -64,7 +63,10 @@ public final class JsonStore {
             try {
                 Files.createDirectories(file.getParent());
             } catch (IOException e) {
-                logger.log(Level.WARNING, "Cannot create directory for " + file + ": " + e.getMessage(), e);
+                logger.log(
+                        Level.WARNING,
+                        "Cannot create directory for " + file + ": " + e.getMessage(),
+                        e);
                 return false;
             }
         }
@@ -102,7 +104,9 @@ public final class JsonStore {
         }
         try {
             JsonElement element = gson.fromJson(raw, JsonElement.class);
-            return element == null || element.isJsonNull() ? Optional.empty() : Optional.of(element);
+            return element == null || element.isJsonNull()
+                    ? Optional.empty()
+                    : Optional.of(element);
         } catch (JsonParseException e) {
             logger.log(Level.WARNING, "Unparsable JSON in " + file + ": " + e.getMessage(), e);
             return Optional.empty();

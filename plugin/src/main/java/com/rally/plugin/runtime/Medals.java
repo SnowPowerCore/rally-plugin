@@ -1,13 +1,12 @@
 package com.rally.plugin.runtime;
 
 /**
- * Rank decoration shared by the sidebar's finished section and the stats
- * inventory: gold/silver/bronze for the top three, plain numbering after.
+ * Rank decoration shared by the sidebar's finished section and the stats inventory:
+ * gold/silver/bronze for the top three, plain numbering after.
  */
 public final class Medals {
 
-    private Medals() {
-    }
+    private Medals() {}
 
     public static String of(int rank) {
         return switch (rank) {

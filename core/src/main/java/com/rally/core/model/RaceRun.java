@@ -5,10 +5,9 @@ import java.util.List;
 import java.util.UUID;
 
 /**
- * One racer's run in progress or completed. Timestamps are epoch millis so
- * state survives server restarts; in-session precision uses
- * {@code System.nanoTime()} at the point of measurement and is converted to
- * millis offsets.
+ * One racer's run in progress or completed. Timestamps are epoch millis so state survives server
+ * restarts; in-session precision uses {@code System.nanoTime()} at the point of measurement and is
+ * converted to millis offsets.
  */
 public final class RaceRun {
 
@@ -16,8 +15,10 @@ public final class RaceRun {
     private final String racerName;
     private long startEpochMillis;
     private long finishEpochMillis = -1L;
+
     /** Epoch millis at which each checkpoint (by order index) was passed. */
     private final List<Long> checkpointEpochMillis = new ArrayList<>();
+
     /** Penalty added to the finish time (jumped the start line pre-GO). */
     private final long penaltyMillis;
 

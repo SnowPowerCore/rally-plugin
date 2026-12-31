@@ -6,7 +6,6 @@ import com.rally.core.model.RaceDefinition;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
-
 import java.io.IOException;
 import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
@@ -16,14 +15,12 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 
-/**
- * Per-race JSON files: {@code races/<id>/race.json}.
- */
+/** Per-race JSON files: {@code races/<id>/race.json}. */
 @Singleton
 public final class JsonRaceRepository implements RaceRepository {
 
-    private static final java.lang.reflect.Type RACE_TYPE = new TypeToken<RaceDefinition>() {
-    }.getType();
+    private static final java.lang.reflect.Type RACE_TYPE =
+            new TypeToken<RaceDefinition>() {}.getType();
 
     private final Path racesDir;
     private final JsonStore json;
@@ -60,7 +57,8 @@ public final class JsonRaceRepository implements RaceRepository {
         if (!validId(raceId)) {
             return Optional.empty();
         }
-        RaceDefinition race = json.loadOrDefault(raceFile(racesDir.resolve(raceId)), RACE_TYPE, () -> null);
+        RaceDefinition race =
+                json.loadOrDefault(raceFile(racesDir.resolve(raceId)), RACE_TYPE, () -> null);
         return Optional.ofNullable(race);
     }
 
@@ -80,7 +78,8 @@ public final class JsonRaceRepository implements RaceRepository {
         Path dir = racesDir.resolve(raceId);
         try {
             if (Files.isDirectory(dir)) {
-                try (DirectoryStream<Path> files = Files.newDirectoryStream(dir, Files::isRegularFile)) {
+                try (DirectoryStream<Path> files =
+                        Files.newDirectoryStream(dir, Files::isRegularFile)) {
                     for (Path file : files) {
                         json.delete(file);
                     }

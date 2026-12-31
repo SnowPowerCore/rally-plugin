@@ -32,16 +32,17 @@ public final class StatsRaceSubCommand extends RallySubCommand {
             sender.sendMessage(loc.format("usage_stats"));
             return true;
         }
-        races.get(args[1]).ifPresentOrElse(
-            race -> ui.open(player, StatsRenderer.INVENTORY_ID, race.id(), 0),
-            () -> sender.sendMessage(loc.format("race_not_found", "{race}", args[1])));
+        races.get(args[1])
+                .ifPresentOrElse(
+                        race -> ui.open(player, StatsRenderer.INVENTORY_ID, race.id(), 0),
+                        () -> sender.sendMessage(loc.format("race_not_found", "{race}", args[1])));
         return true;
     }
 
     @Override
     public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
         return races.all().keySet().stream()
-            .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
-            .toList();
+                .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
+                .toList();
     }
 }

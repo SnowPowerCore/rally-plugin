@@ -1,13 +1,10 @@
 plugins {
     java
+    id("com.diffplug.spotless")
 }
 
 base {
     archivesName.set("RallyCore")
-}
-
-repositories {
-    maven("https://repo.purpurmc.org/snapshots")
 }
 
 dependencies {
@@ -25,4 +22,18 @@ java {
 tasks.withType<JavaCompile>().configureEach {
     options.encoding = "UTF-8"
     options.release.set(25)
+}
+
+// AOSP style keeps the repo's 4-space indentation; `check` runs spotlessCheck.
+spotless {
+    java {
+        googleJavaFormat().aosp()
+        importOrder()
+        removeUnusedImports()
+        formatAnnotations()
+    }
+    kotlinGradle {
+        target("*.gradle.kts")
+        ktlint()
+    }
 }

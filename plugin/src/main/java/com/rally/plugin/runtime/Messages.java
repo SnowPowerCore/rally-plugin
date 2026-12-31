@@ -10,20 +10,18 @@ import com.rally.infrastructure.storage.JsonStore;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
-import net.kyori.adventure.text.Component;
-import org.bukkit.entity.Player;
-
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import net.kyori.adventure.text.Component;
+import org.bukkit.entity.Player;
 
 /**
- * Player-facing strings from {@code messages.json}, localized per player.
- * The JSON root holds the English strings; an optional {@code locales}
- * object holds per-language overrides ({@code {"locales": {"ru": {...}}}}).
- * Resolution: the player's client language if a matching locale exists,
- * English otherwise — the fallback for every unsupported or missing case.
+ * Player-facing strings from {@code messages.json}, localized per player. The JSON root holds the
+ * English strings; an optional {@code locales} object holds per-language overrides ({@code
+ * {"locales": {"ru": {...}}}}). Resolution: the player's client language if a matching locale
+ * exists, English otherwise — the fallback for every unsupported or missing case.
  */
 @Singleton
 public final class Messages {
@@ -67,8 +65,8 @@ public final class Messages {
     }
 
     /**
-     * Localized view bound to one player's locale: same API shape as the
-     * English accessors, so call sites swap the receiver and gain l10n.
+     * Localized view bound to one player's locale: same API shape as the English accessors, so call
+     * sites swap the receiver and gain l10n.
      */
     public final class Localized {
 
@@ -168,12 +166,14 @@ public final class Messages {
         if (!root.has(LOCALES_KEY) || !root.get(LOCALES_KEY).isJsonObject()) {
             return;
         }
-        for (Map.Entry<String, JsonElement> entry : root.get(LOCALES_KEY).getAsJsonObject().entrySet()) {
+        for (Map.Entry<String, JsonElement> entry :
+                root.get(LOCALES_KEY).getAsJsonObject().entrySet()) {
             if (!entry.getValue().isJsonObject()) {
                 continue;
             }
             Map<String, String> strings = new LinkedHashMap<>();
-            for (Map.Entry<String, JsonElement> string : entry.getValue().getAsJsonObject().entrySet()) {
+            for (Map.Entry<String, JsonElement> string :
+                    entry.getValue().getAsJsonObject().entrySet()) {
                 if (string.getValue().isJsonPrimitive()) {
                     strings.put(string.getKey(), string.getValue().getAsString());
                 }

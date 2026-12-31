@@ -1,7 +1,7 @@
 package com.rally.plugin.command;
 
-import com.rally.infrastructure.item.ItemRegistry;
 import com.rally.infrastructure.inv.InventoryLoader;
+import com.rally.infrastructure.item.ItemRegistry;
 import com.rally.plugin.runtime.Messages;
 import com.rally.plugin.runtime.RaceManager;
 import com.rally.plugin.runtime.Settings;
@@ -20,8 +20,12 @@ public final class ReloadSubCommand extends RallySubCommand {
     private final RaceManager races;
 
     @Inject
-    public ReloadSubCommand(Settings settings, Messages messages, ItemRegistry items,
-                            InventoryLoader inventories, RaceManager races) {
+    public ReloadSubCommand(
+            Settings settings,
+            Messages messages,
+            ItemRegistry items,
+            InventoryLoader inventories,
+            RaceManager races) {
         super("reload");
         this.settings = settings;
         this.messages = messages;

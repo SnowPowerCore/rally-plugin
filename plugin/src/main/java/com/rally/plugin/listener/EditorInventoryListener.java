@@ -11,6 +11,7 @@ import com.rally.plugin.ui.action.EditorActionContext;
 import com.rally.plugin.ui.action.EditorActionFactory;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -19,14 +20,11 @@ import org.bukkit.event.inventory.InventoryClickEvent;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
 
-import java.util.Optional;
-
 /**
- * Generic editor click routing (omega-interactable pattern): the item's PDC
- * action name is resolved to an {@link EditorAction} class and executed.
- * This listener contains no behavior itself — adding an action means adding
- * an action class; the name mapping is data in items.json. Race ownership
- * is enforced here once for every setup screen.
+ * Generic editor click routing (omega-interactable pattern): the item's PDC action name is resolved
+ * to an {@link EditorAction} class and executed. This listener contains no behavior itself — adding
+ * an action means adding an action class; the name mapping is data in items.json. Race ownership is
+ * enforced here once for every setup screen.
  */
 @Singleton
 public final class EditorInventoryListener implements Listener {
@@ -36,7 +34,8 @@ public final class EditorInventoryListener implements Listener {
     private final Messages messages;
 
     @Inject
-    public EditorInventoryListener(EditorActionFactory actions, RaceManager races, Messages messages) {
+    public EditorInventoryListener(
+            EditorActionFactory actions, RaceManager races, Messages messages) {
         this.actions = actions;
         this.races = races;
         this.messages = messages;
@@ -65,12 +64,18 @@ public final class EditorInventoryListener implements Listener {
             return;
         }
 
-        String actionName = Optional.ofNullable(clicked.getItemMeta())
-            .map(meta -> meta.getPersistentDataContainer().get(
-                RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY), PersistentDataType.STRING))
-            .orElse("noop");
+        String actionName =
+                Optional.ofNullable(clicked.getItemMeta())
+                        .map(meta ->
+                                meta.getPersistentDataContainer()
+                                        .get(
+                                                RallyConstants.key(
+                                                        RallyConstants.EDITOR_ACTION_PDC_KEY),
+                                                PersistentDataType.STRING))
+                        .orElse("noop");
 
-        actions.create(actionName).ifPresent(action ->
-            action.execute(new EditorActionContext(player, holder, clicked)));
+        actions.create(actionName)
+                .ifPresent(
+                        action -> action.execute(new EditorActionContext(player, holder, clicked)));
     }
 }

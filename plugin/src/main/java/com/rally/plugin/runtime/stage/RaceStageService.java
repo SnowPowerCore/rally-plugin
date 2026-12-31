@@ -11,17 +11,14 @@ import com.rally.plugin.runtime.display.StartCountdownService;
 import com.rally.plugin.runtime.run.RaceRunService;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 
 /**
- * Explicit stage switch with compensations:
- * - SETUP → READY validates configuration (start + finish lines, racers).
- * - READY → RUNNING resets run state and boards, then accepts crossings.
- * - RUNNING → READY (stop) cancels active runs and clears boards.
- * - On plugin disable/re-enable, races stuck in RUNNING are reverted to
- *   READY and their runs are persisted so a restart never loses state.
+ * Explicit stage switch with compensations: - SETUP → READY validates configuration (start + finish
+ * lines, racers). - READY → RUNNING resets run state and boards, then accepts crossings. - RUNNING
+ * → READY (stop) cancels active runs and clears boards. - On plugin disable/re-enable, races stuck
+ * in RUNNING are reverted to READY and their runs are persisted so a restart never loses state.
  */
 @Singleton
 public final class RaceStageService {
@@ -34,12 +31,13 @@ public final class RaceStageService {
     private final CheckpointBeaconService beacons;
 
     @Inject
-    public RaceStageService(RaceManager races,
-                            RaceRunService runs,
-                            RaceScoreboardService scoreboards,
-                            StartCountdownService countdown,
-                            Messages messages,
-                            CheckpointBeaconService beacons) {
+    public RaceStageService(
+            RaceManager races,
+            RaceRunService runs,
+            RaceScoreboardService scoreboards,
+            StartCountdownService countdown,
+            Messages messages,
+            CheckpointBeaconService beacons) {
         this.races = races;
         this.runs = runs;
         this.scoreboards = scoreboards;
@@ -72,8 +70,8 @@ public final class RaceStageService {
             String error = validateForReady(actor, race);
             if (error != null) {
                 if (actor != null) {
-                    actor.sendMessage(messages.forPlayer(actor)
-                        .format("stage_not_ready", "{reason}", error));
+                    actor.sendMessage(
+                            messages.forPlayer(actor).format("stage_not_ready", "{reason}", error));
                 }
                 return false;
             }
@@ -90,8 +88,14 @@ public final class RaceStageService {
         RaceDefinition race = races.get(raceId).orElse(null);
         if (race == null || race.stage() != RaceStage.READY) {
             if (actor != null && race != null) {
-                actor.sendMessage(messages.forPlayer(actor).format("stage_wrong_state",
-                    "{race}", race.name(), "{stage}", messages.stage(messages.localeOf(actor), race.stage())));
+                actor.sendMessage(
+                        messages.forPlayer(actor)
+                                .format(
+                                        "stage_wrong_state",
+                                        "{race}",
+                                        race.name(),
+                                        "{stage}",
+                                        messages.stage(messages.localeOf(actor), race.stage())));
             }
             return false;
         }
@@ -99,9 +103,14 @@ public final class RaceStageService {
             // Atomic single-RUNNING-slot rule: another race holds the slot.
             RaceDefinition other = races.runningRace();
             if (actor != null) {
-                actor.sendMessage(messages.forPlayer(actor).format("race_already_running",
-                    "{race}", race.name(),
-                    "{other}", other == null ? "?" : other.name()));
+                actor.sendMessage(
+                        messages.forPlayer(actor)
+                                .format(
+                                        "race_already_running",
+                                        "{race}",
+                                        race.name(),
+                                        "{other}",
+                                        other == null ? "?" : other.name()));
             }
             return false;
         }
@@ -136,7 +145,8 @@ public final class RaceStageService {
         race.setStage(RaceStage.SETUP);
         races.save(race);
         if (actor != null) {
-            actor.sendMessage(messages.forPlayer(actor).format("stage_setup", "{race}", race.name()));
+            actor.sendMessage(
+                    messages.forPlayer(actor).format("stage_setup", "{race}", race.name()));
         }
         return true;
     }

@@ -14,14 +14,6 @@ import com.rally.infrastructure.storage.JsonStore;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
-import org.bukkit.Material;
-import org.bukkit.NamespacedKey;
-import org.bukkit.enchantments.Enchantment;
-import org.bukkit.inventory.ItemFlag;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.persistence.PersistentDataType;
-
 import java.lang.reflect.Type;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -31,20 +23,28 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
+import org.bukkit.Material;
+import org.bukkit.enchantments.Enchantment;
+import org.bukkit.inventory.ItemFlag;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.persistence.PersistentDataType;
 
 /**
- * Loads item definitions from {@code items.json} and builds ItemStacks keyed
- * by {@code referenceId}. Builds are cached; callers receive a clone.
+ * Loads item definitions from {@code items.json} and builds ItemStacks keyed by {@code
+ * referenceId}. Builds are cached; callers receive a clone.
  */
 @Singleton
 public final class ItemRegistry {
 
-    private static final Type LIST_TYPE = new TypeToken<List<ItemDefinition>>() {
-    }.getType();
+    private static final Type LIST_TYPE = new TypeToken<List<ItemDefinition>>() {}.getType();
 
     private final Map<String, ItemStack> byReferenceId = new LinkedHashMap<>();
+
     /** Localized builds per referenceId per locale, filled on demand. */
-    private final Map<String, Map<String, ItemStack>> localizedByReferenceId = new LinkedHashMap<>();
+    private final Map<String, Map<String, ItemStack>> localizedByReferenceId =
+            new LinkedHashMap<>();
+
     private final Map<String, ItemDefinition> definitions = new LinkedHashMap<>();
     private final Map<String, ItemMetaApplier> metaAppliers;
     private final JsonStore json;
@@ -56,7 +56,11 @@ public final class ItemRegistry {
         this(dataFolder.resolve(RallyConstants.ITEMS_FILE_NAME), json, logger, defaultAppliers());
     }
 
-    public ItemRegistry(Path itemsFile, JsonStore json, Logger logger, Map<String, ItemMetaApplier> metaAppliers) {
+    public ItemRegistry(
+            Path itemsFile,
+            JsonStore json,
+            Logger logger,
+            Map<String, ItemMetaApplier> metaAppliers) {
         this.itemsFile = itemsFile;
         this.json = json;
         this.logger = logger;
@@ -109,10 +113,9 @@ public final class ItemRegistry {
     }
 
     /**
-     * Locale-aware variant: name/lore/title overrides from the item's
-     * {@code nameLocales}/{@code loreLocales} for the locale; English (the
-     * base fields) whenever the locale has no override. Built lazily, cached
-     * per locale, clones handed out like everywhere else.
+     * Locale-aware variant: name/lore/title overrides from the item's {@code nameLocales}/{@code
+     * loreLocales} for the locale; English (the base fields) whenever the locale has no override.
+     * Built lazily, cached per locale, clones handed out like everywhere else.
      */
     public Optional<ItemStack> create(String referenceId, String locale) {
         if (locale == null || locale.isBlank() || "en".equals(locale)) {
@@ -122,7 +125,8 @@ public final class ItemRegistry {
         if (ref.isBlank()) {
             return Optional.empty();
         }
-        Map<String, ItemStack> byLocale = localizedByReferenceId.computeIfAbsent(ref, k -> new LinkedHashMap<>());
+        Map<String, ItemStack> byLocale =
+                localizedByReferenceId.computeIfAbsent(ref, k -> new LinkedHashMap<>());
         ItemStack cached = byLocale.get(locale);
         if (cached != null) {
             return Optional.of(cached.clone());
@@ -149,7 +153,12 @@ public final class ItemRegistry {
     private Optional<ItemStack> build(ItemDefinition def, String name, List<String> lore) {
         Optional<Material> material = Materials.material(def.material());
         if (material.isEmpty()) {
-            logger.warning("Item '" + def.referenceId() + "' has unknown material '" + def.material() + "'");
+            logger.warning(
+                    "Item '"
+                            + def.referenceId()
+                            + "' has unknown material '"
+                            + def.material()
+                            + "'");
             return Optional.empty();
         }
 
@@ -170,11 +179,18 @@ public final class ItemRegistry {
             }
             meta.lore(loreComponents);
         }
-        def.enchants().forEach((enchantName, level) ->
-            Materials.enchant(enchantName).ifPresentOrElse(
-                enchantment -> meta.addEnchant(enchantment, level, true),
-                () -> logger.warning("Item '" + def.referenceId() + "': unknown enchant '" + enchantName + "'")
-            ));
+        def.enchants()
+                .forEach((enchantName, level) ->
+                        Materials.enchant(enchantName)
+                                .ifPresentOrElse(
+                                        enchantment -> meta.addEnchant(enchantment, level, true),
+                                        () ->
+                                                logger.warning(
+                                                        "Item '"
+                                                                + def.referenceId()
+                                                                + "': unknown enchant '"
+                                                                + enchantName
+                                                                + "'")));
         for (String flag : def.flags()) {
             try {
                 meta.addItemFlags(ItemFlag.valueOf(flag.trim().toUpperCase(Locale.ROOT)));
@@ -192,16 +208,21 @@ public final class ItemRegistry {
             if (applier != null) {
                 applier.apply(stack, meta, metaBlock);
             } else {
-                logger.warning("Item '" + def.referenceId() + "': unknown meta type '" + metaBlock.get("type").getAsString() + "'");
+                logger.warning(
+                        "Item '"
+                                + def.referenceId()
+                                + "': unknown meta type '"
+                                + metaBlock.get("type").getAsString()
+                                + "'");
             }
         }
 
         // Self-identification: marker items carry their referenceId in item PDC.
-        meta.getPersistentDataContainer().set(
-            RallyConstants.key(RallyConstants.ITEM_REFERENCE_PDC_KEY),
-            PersistentDataType.STRING,
-            def.referenceId()
-        );
+        meta.getPersistentDataContainer()
+                .set(
+                        RallyConstants.key(RallyConstants.ITEM_REFERENCE_PDC_KEY),
+                        PersistentDataType.STRING,
+                        def.referenceId());
 
         stack.setItemMeta(meta);
 

@@ -4,8 +4,8 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.InventoryHolder;
 
 /**
- * Holder for all rally editor inventories: which layout, which race, and the
- * current page for paginated lists.
+ * Holder for all rally editor inventories: which layout, which race, and the current page for
+ * paginated lists.
  */
 public final class RaceEditorHolder implements InventoryHolder {
 

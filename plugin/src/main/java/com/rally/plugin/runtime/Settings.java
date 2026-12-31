@@ -6,12 +6,11 @@ import com.rally.infrastructure.storage.JsonStore;
 import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.inject.Singleton;
-
 import java.nio.file.Path;
 
 /**
- * Plugin settings from {@code settings.json}. Every tunable lives here;
- * gameplay code reads typed getters, missing keys fall back to defaults.
+ * Plugin settings from {@code settings.json}. Every tunable lives here; gameplay code reads typed
+ * getters, missing keys fall back to defaults.
  */
 @Singleton
 public final class Settings {
@@ -29,26 +28,45 @@ public final class Settings {
     }
 
     public int updatePeriodTicks() {
-        return clamp(root.has("updatePeriodTicks") ? root.get("updatePeriodTicks").getAsInt() : 10, 2, 100);
+        return clamp(
+                root.has("updatePeriodTicks") ? root.get("updatePeriodTicks").getAsInt() : 10,
+                2,
+                100);
     }
 
     public int activeRunsFlushSeconds() {
-        return clamp(root.has("activeRunsFlushSeconds") ? root.get("activeRunsFlushSeconds").getAsInt() : 30, 5, 600);
+        return clamp(
+                root.has("activeRunsFlushSeconds")
+                        ? root.get("activeRunsFlushSeconds").getAsInt()
+                        : 30,
+                5,
+                600);
     }
 
     /** Rate at which lit checkpoint beams are re-sent (client chunk reloads drop them). */
     public int beaconRefreshPeriodTicks() {
-        return clamp(root.has("beaconRefreshPeriodTicks") ? root.get("beaconRefreshPeriodTicks").getAsInt() : 20, 4, 200);
+        return clamp(
+                root.has("beaconRefreshPeriodTicks")
+                        ? root.get("beaconRefreshPeriodTicks").getAsInt()
+                        : 20,
+                4,
+                200);
     }
 
     /** How long a chat prompt listens before it auto-cancels (omega pattern). */
     public int promptTimeoutTicks() {
-        return clamp(root.has("promptTimeoutTicks") ? root.get("promptTimeoutTicks").getAsInt() : 600, 40, 2400);
+        return clamp(
+                root.has("promptTimeoutTicks") ? root.get("promptTimeoutTicks").getAsInt() : 600,
+                40,
+                2400);
     }
 
     /** Checkpoint tick slots shown on a racer's sidebar line (sliding window). */
     public int scoreboardTickSlots() {
-        return clamp(root.has("scoreboardTickSlots") ? root.get("scoreboardTickSlots").getAsInt() : 4, 2, 10);
+        return clamp(
+                root.has("scoreboardTickSlots") ? root.get("scoreboardTickSlots").getAsInt() : 4,
+                2,
+                10);
     }
 
     public void reload() {

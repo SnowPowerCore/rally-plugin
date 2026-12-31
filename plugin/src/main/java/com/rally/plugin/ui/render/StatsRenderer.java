@@ -9,21 +9,19 @@ import com.rally.plugin.runtime.Medals;
 import com.rally.plugin.runtime.Messages.Localized;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
-import com.rally.plugin.ui.RaceUiService;
 import com.rally.plugin.ui.UiComponents;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
-import org.bukkit.Bukkit;
-import org.bukkit.Material;
-import org.bukkit.entity.Player;
-import org.bukkit.inventory.Inventory;
-import org.bukkit.inventory.ItemStack;
-
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import org.bukkit.Bukkit;
+import org.bukkit.Material;
+import org.bukkit.entity.Player;
+import org.bukkit.inventory.Inventory;
+import org.bukkit.inventory.ItemStack;
 
 /** Results overview: medal-ranked runs plus registered racers without one. */
 @Singleton
@@ -32,14 +30,17 @@ public final class StatsRenderer implements InventoryRenderer {
     public static final String INVENTORY_ID = "rally_stats";
 
     private static final DateTimeFormatter DATE_FORMAT =
-        DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+            DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
     private final UiComponents ui;
     private final com.rally.plugin.runtime.Messages messages;
     private final ResultsRepository results;
 
     @Inject
-    public StatsRenderer(UiComponents ui, com.rally.plugin.runtime.Messages messages, ResultsRepository results) {
+    public StatsRenderer(
+            UiComponents ui,
+            com.rally.plugin.runtime.Messages messages,
+            ResultsRepository results) {
         this.ui = ui;
         this.messages = messages;
         this.results = results;
@@ -51,7 +52,8 @@ public final class StatsRenderer implements InventoryRenderer {
     }
 
     @Override
-    public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+    public void render(
+            Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         var loc = messages.forPlayer(player);
         List<RunResult> sorted = new ArrayList<>(results.load(race.id()));
         sorted.sort(Comparator.comparingLong(RunResult::finishTimeMillis));
@@ -72,33 +74,51 @@ public final class StatsRenderer implements InventoryRenderer {
 
         ItemStack info = ui.firstByReference(inventory, "rally:ui/stats_info");
         if (info != null) {
-            ui.rename(info, loc.text("stats_info_label",
-                "{race}", race.name(),
-                "{runs}", String.valueOf(sorted.size()),
-                "{racers}", String.valueOf(race.racers().size())));
+            ui.rename(
+                    info,
+                    loc.text(
+                            "stats_info_label",
+                            "{race}",
+                            race.name(),
+                            "{runs}",
+                            String.valueOf(sorted.size()),
+                            "{racers}",
+                            String.valueOf(race.racers().size())));
         }
     }
 
     private ItemStack resultCard(Localized loc, RaceDefinition race, RunResult result, int rank) {
         ItemStack card = new ItemStack(Material.PLAYER_HEAD);
         String timeText = TimeFormat.format(result.finishTimeMillis());
-        String dateText = java.time.Instant.ofEpochMilli(result.finishEpochMillis())
-            .atZone(ZoneId.systemDefault())
-            .toLocalDateTime()
-            .format(DATE_FORMAT);
+        String dateText =
+                java.time.Instant.ofEpochMilli(result.finishEpochMillis())
+                        .atZone(ZoneId.systemDefault())
+                        .toLocalDateTime()
+                        .format(DATE_FORMAT);
         String medal = Medals.of(rank);
         card.editMeta(meta -> {
             if (meta instanceof org.bukkit.inventory.meta.SkullMeta skull) {
                 skull.setOwningPlayer(Bukkit.getOfflinePlayer(result.racerId()));
             }
-            meta.displayName(ColorCodes.component(loc.text("stats_entry",
-                "{medal}", medal, "{player}", result.racerName())));
-            meta.lore(List.of(
-                ColorCodes.component(loc.text("stats_time", "{time}", timeText)),
-                ColorCodes.component(loc.text("stats_checkpoints",
-                    "{count}", String.valueOf(result.checkpointsPassed()),
-                    "{total}", String.valueOf(race.checkpointCount()))),
-                ColorCodes.component(loc.text("stats_date", "{date}", dateText))));
+            meta.displayName(
+                    ColorCodes.component(
+                            loc.text(
+                                    "stats_entry",
+                                    "{medal}",
+                                    medal,
+                                    "{player}",
+                                    result.racerName())));
+            meta.lore(
+                    List.of(
+                            ColorCodes.component(loc.text("stats_time", "{time}", timeText)),
+                            ColorCodes.component(
+                                    loc.text(
+                                            "stats_checkpoints",
+                                            "{count}",
+                                            String.valueOf(result.checkpointsPassed()),
+                                            "{total}",
+                                            String.valueOf(race.checkpointCount()))),
+                            ColorCodes.component(loc.text("stats_date", "{date}", dateText))));
         });
         return card;
     }
@@ -109,10 +129,10 @@ public final class StatsRenderer implements InventoryRenderer {
             if (meta instanceof org.bukkit.inventory.meta.SkullMeta skull) {
                 skull.setOwningPlayer(Bukkit.getOfflinePlayer(racer.playerId()));
             }
-            meta.displayName(ColorCodes.component(loc.text("stats_no_time", "{player}", racer.name())));
+            meta.displayName(
+                    ColorCodes.component(loc.text("stats_no_time", "{player}", racer.name())));
             meta.lore(List.of(ColorCodes.component(loc.text("stats_not_finished"))));
         });
         return card;
     }
 }
-

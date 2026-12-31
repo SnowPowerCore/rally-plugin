@@ -29,12 +29,13 @@ public final class StageSwitchAction implements EditorAction {
         if (race == null) {
             return;
         }
-        boolean changed = switch (race.stage()) {
-            case SETUP -> stages.toReady(context.player(), race.id());
-            case READY -> stages.toRunning(context.player(), race.id());
-            case RUNNING -> stages.stop(context.player(), race.id());
-            case ENDED -> stages.toSetup(context.player(), race.id());
-        };
+        boolean changed =
+                switch (race.stage()) {
+                    case SETUP -> stages.toReady(context.player(), race.id());
+                    case READY -> stages.toRunning(context.player(), race.id());
+                    case RUNNING -> stages.stop(context.player(), race.id());
+                    case ENDED -> stages.toSetup(context.player(), race.id());
+                };
         if (changed && race.stage() != RaceStage.ENDED) {
             ui.open(context.player(), context.holder().layoutId(), race.id(), 0);
         }

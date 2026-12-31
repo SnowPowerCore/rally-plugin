@@ -24,13 +24,21 @@ public final class ClearRacersAction implements EditorAction {
 
     @Override
     public void execute(EditorActionContext context) {
-        races.get(context.raceId()).ifPresent(race -> {
-            int removed = race.racers().size();
-            race.clearRacers();
-            races.save(race);
-            context.player().sendMessage(messages.forPlayer(context.player()).format("racers_cleared",
-                "{count}", String.valueOf(removed), "{race}", race.name()));
-            ui.open(context.player(), SetupRenderer.INVENTORY_ID, race.id(), 0);
-        });
+        races.get(context.raceId())
+                .ifPresent(race -> {
+                    int removed = race.racers().size();
+                    race.clearRacers();
+                    races.save(race);
+                    context.player()
+                            .sendMessage(
+                                    messages.forPlayer(context.player())
+                                            .format(
+                                                    "racers_cleared",
+                                                    "{count}",
+                                                    String.valueOf(removed),
+                                                    "{race}",
+                                                    race.name()));
+                    ui.open(context.player(), SetupRenderer.INVENTORY_ID, race.id(), 0);
+                });
     }
 }

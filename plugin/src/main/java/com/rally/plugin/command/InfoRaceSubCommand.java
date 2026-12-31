@@ -42,25 +42,59 @@ public final class InfoRaceSubCommand extends RallySubCommand {
         }
 
         sender.sendMessage(loc.format("info_header", "{race}", race.name(), "{id}", race.id()));
-        race.startLine().flatMap(line -> line.blocks().stream().findFirst()).ifPresentOrElse(
-            block -> sender.sendMessage(loc.format("info_start", "{pos}", block.toString())),
-            () -> sender.sendMessage(loc.format("info_missing", "{kind}", loc.kind(MarkerKind.START))));
-        race.finishLine().flatMap(line -> line.blocks().stream().findFirst()).ifPresentOrElse(
-            block -> sender.sendMessage(loc.format("info_finish", "{pos}", block.toString())),
-            () -> sender.sendMessage(loc.format("info_missing", "{kind}", loc.kind(MarkerKind.FINISH))));
+        race.startLine()
+                .flatMap(line -> line.blocks().stream().findFirst())
+                .ifPresentOrElse(
+                        block ->
+                                sender.sendMessage(
+                                        loc.format("info_start", "{pos}", block.toString())),
+                        () ->
+                                sender.sendMessage(
+                                        loc.format(
+                                                "info_missing",
+                                                "{kind}",
+                                                loc.kind(MarkerKind.START))));
+        race.finishLine()
+                .flatMap(line -> line.blocks().stream().findFirst())
+                .ifPresentOrElse(
+                        block ->
+                                sender.sendMessage(
+                                        loc.format("info_finish", "{pos}", block.toString())),
+                        () ->
+                                sender.sendMessage(
+                                        loc.format(
+                                                "info_missing",
+                                                "{kind}",
+                                                loc.kind(MarkerKind.FINISH))));
         for (MarkerLine line : race.checkpointLines()) {
-            sender.sendMessage(loc.format("info_checkpoint",
-                "{index}", String.valueOf(line.index() + 1),
-                "{blocks}", String.valueOf(line.blocks().size())));
+            sender.sendMessage(
+                    loc.format(
+                            "info_checkpoint",
+                            "{index}",
+                            String.valueOf(line.index() + 1),
+                            "{blocks}",
+                            String.valueOf(line.blocks().size())));
         }
-        sender.sendMessage(loc.format("info_vehicles",
-            "{types}", race.vehicles().isEmpty() ? loc.text("info_vehicles_any") : String.join(", ", race.vehicles())));
-        sender.sendMessage(loc.format("info_cancel_on_dismount",
-            "{value}", String.valueOf(race.isCancelOnDismount())));
+        sender.sendMessage(
+                loc.format(
+                        "info_vehicles",
+                        "{types}",
+                        race.vehicles().isEmpty()
+                                ? loc.text("info_vehicles_any")
+                                : String.join(", ", race.vehicles())));
+        sender.sendMessage(
+                loc.format(
+                        "info_cancel_on_dismount",
+                        "{value}",
+                        String.valueOf(race.isCancelOnDismount())));
         for (RaceRun run : runs.activeRuns(race.id())) {
-            sender.sendMessage(loc.format("info_active_run",
-                "{player}", run.racerName(),
-                "{time}", TimeFormat.format(run.elapsedAt(System.currentTimeMillis()))));
+            sender.sendMessage(
+                    loc.format(
+                            "info_active_run",
+                            "{player}",
+                            run.racerName(),
+                            "{time}",
+                            TimeFormat.format(run.elapsedAt(System.currentTimeMillis()))));
         }
         return true;
     }
@@ -68,7 +102,7 @@ public final class InfoRaceSubCommand extends RallySubCommand {
     @Override
     public java.util.List<String> tabComplete(CommandSender sender, String[] args) {
         return races.all().keySet().stream()
-            .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
-            .toList();
+                .filter(id -> id.startsWith(args.length > 1 ? args[1].toLowerCase() : ""))
+                .toList();
     }
 }

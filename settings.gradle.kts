@@ -6,6 +6,17 @@ plugins {
 
 rootProject.name = "rally-plugin"
 
+// Single source of repositories for every project (root included — Spotless
+// fetches its formatter tooling through these). FAIL_ON_PROJECT_REPOS keeps
+// per-project repositories blocks from reappearing.
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories {
+        maven("https://repo.purpurmc.org/snapshots")
+        mavenCentral()
+    }
+}
+
 include(":core")
 include(":infrastructure")
 include(":plugin")

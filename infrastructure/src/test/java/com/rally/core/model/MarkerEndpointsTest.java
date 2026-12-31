@@ -1,8 +1,8 @@
 package com.rally.core.model;
 
-import org.junit.jupiter.api.Test;
-
 import static org.assertj.core.api.Assertions.assertThat;
+
+import org.junit.jupiter.api.Test;
 
 class MarkerEndpointsTest {
 
@@ -16,7 +16,8 @@ class MarkerEndpointsTest {
 
     @Test
     void emptyLineHasNoEndpoints() {
-        assertThat(MarkerEndpoints.of(new MarkerLine(MarkerKind.START, 0, java.util.List.of()))).isEmpty();
+        assertThat(MarkerEndpoints.of(new MarkerLine(MarkerKind.START, 0, java.util.List.of())))
+                .isEmpty();
     }
 
     @Test
@@ -26,7 +27,8 @@ class MarkerEndpointsTest {
 
     @Test
     void straightXLinePicksMinAndMaxX() {
-        MarkerLine line = line(block(3, 64, 10), block(7, 64, 10), block(5, 64, 10), block(1, 64, 10));
+        MarkerLine line =
+                line(block(3, 64, 10), block(7, 64, 10), block(5, 64, 10), block(1, 64, 10));
 
         assertThat(MarkerEndpoints.of(line)).containsExactly(block(1, 64, 10), block(7, 64, 10));
     }
@@ -58,12 +60,13 @@ class MarkerEndpointsTest {
     void lShapedLineBreaksSharedCoordinateTiesByCentroidDistance() {
         // spanX == spanZ == 2 → X axis; maxX is shared by three blocks and the
         // centroid-nearest one must win deterministically.
-        MarkerLine line = line(
-            block(0, 64, 0),
-            block(1, 64, 0),
-            block(2, 64, 0),
-            block(2, 64, 1),
-            block(2, 64, 2));
+        MarkerLine line =
+                line(
+                        block(0, 64, 0),
+                        block(1, 64, 0),
+                        block(2, 64, 0),
+                        block(2, 64, 1),
+                        block(2, 64, 2));
 
         assertThat(MarkerEndpoints.of(line)).containsExactly(block(0, 64, 0), block(2, 64, 1));
     }

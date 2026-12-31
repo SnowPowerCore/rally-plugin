@@ -21,21 +21,19 @@ import com.rally.plugin.runtime.place.CrossingIndex;
 import com.rally.plugin.runtime.prompt.ChatPromptManager;
 import com.rally.plugin.runtime.run.RaceRunService;
 import jakarta.inject.Inject;
-import org.bukkit.Bukkit;
-import org.bukkit.command.PluginCommand;
-import org.bukkit.entity.Player;
-import org.bukkit.plugin.java.JavaPlugin;
-
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.logging.Level;
+import org.bukkit.Bukkit;
+import org.bukkit.command.PluginCommand;
+import org.bukkit.entity.Player;
+import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Owns all registration: default config seeding, command wiring, listener
- * registration, task lifecycle, stage compensation on restart, and load/save
- * of persistent state.
+ * Owns all registration: default config seeding, command wiring, listener registration, task
+ * lifecycle, stage compensation on restart, and load/save of persistent state.
  */
 public final class RallyBootstrap {
 
@@ -58,23 +56,24 @@ public final class RallyBootstrap {
     private final StartCountdownService countdown;
 
     @Inject
-    public RallyBootstrap(JavaPlugin plugin,
-                          RallyCommand rallyCommand,
-                          RaceManager races,
-                          RaceRunService runs,
-                          RaceTimingService timing,
-                          CrossingIndex crossingIndex,
-                          RaceCrossingListener crossingListener,
-                          MarkerBlockListener markerBlockListener,
-                          EditorInventoryListener editorInventoryListener,
-                          ChatPromptManager chatPromptManager,
-                          ItemRegistry items,
-                          InventoryLoader inventories,
-                          Settings settings,
-                          Messages messages,
-                          CheckpointBeaconService beacons,
-                          RaceScoreboardService scoreboards,
-                          StartCountdownService countdown) {
+    public RallyBootstrap(
+            JavaPlugin plugin,
+            RallyCommand rallyCommand,
+            RaceManager races,
+            RaceRunService runs,
+            RaceTimingService timing,
+            CrossingIndex crossingIndex,
+            RaceCrossingListener crossingListener,
+            MarkerBlockListener markerBlockListener,
+            EditorInventoryListener editorInventoryListener,
+            ChatPromptManager chatPromptManager,
+            ItemRegistry items,
+            InventoryLoader inventories,
+            Settings settings,
+            Messages messages,
+            CheckpointBeaconService beacons,
+            RaceScoreboardService scoreboards,
+            StartCountdownService countdown) {
         this.plugin = plugin;
         this.rallyCommand = rallyCommand;
         this.races = races;
@@ -193,7 +192,8 @@ public final class RallyBootstrap {
             Files.copy(in, target);
             plugin.getLogger().info("Seeded default " + fileName);
         } catch (IOException e) {
-            plugin.getLogger().log(Level.WARNING, "Cannot seed " + fileName + ": " + e.getMessage(), e);
+            plugin.getLogger()
+                    .log(Level.WARNING, "Cannot seed " + fileName + ": " + e.getMessage(), e);
         }
     }
 }

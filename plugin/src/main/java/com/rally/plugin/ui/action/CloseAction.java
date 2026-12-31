@@ -8,8 +8,7 @@ import jakarta.inject.Singleton;
 public final class CloseAction implements EditorAction {
 
     @Inject
-    public CloseAction() {
-    }
+    public CloseAction() {}
 
     @Override
     public void execute(EditorActionContext context) {

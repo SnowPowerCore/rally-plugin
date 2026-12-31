@@ -4,7 +4,6 @@ import com.rally.core.model.MarkerKind;
 import com.rally.core.model.RaceDefinition;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
-import com.rally.plugin.ui.RaceUiService;
 import com.rally.plugin.ui.UiComponents;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -13,10 +12,9 @@ import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 
 /**
- * Race Misc content, grouped like the race flow: start pair shifted left
- * (handout + block picker), checkpoint block picker centered, finish pair
- * shifted right (handout + block picker), then one 'Checkpoint N' handout
- * per configured index starting at the second row, filling every row except
+ * Race Misc content, grouped like the race flow: start pair shifted left (handout + block picker),
+ * checkpoint block picker centered, finish pair shifted right (handout + block picker), then one
+ * 'Checkpoint N' handout per configured index starting at the second row, filling every row except
  * the footer.
  */
 @Singleton
@@ -39,14 +37,16 @@ public final class MiscRenderer implements InventoryRenderer {
     }
 
     @Override
-    public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+    public void render(
+            Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         var loc = messages.forPlayer(player);
         // Row 0: start pair on the left (handout 1, picker 2 from JSON),
         // checkpoint picker centered (4), finish pair on the right
         // (handout 6, picker 7 from JSON).
         ui.buildMarkerItem(player, race, MarkerKind.START, 0)
-            .ifPresent(stack -> inventory.setItem(1, stack));        ui.buildMarkerItem(player, race, MarkerKind.FINISH, 0)
-            .ifPresent(stack -> inventory.setItem(6, stack));
+                .ifPresent(stack -> inventory.setItem(1, stack));
+        ui.buildMarkerItem(player, race, MarkerKind.FINISH, 0)
+                .ifPresent(stack -> inventory.setItem(6, stack));
 
         // Row 1 down to the row before the footer: one 'Checkpoint N'
         // handout per configured index, starting at the row's first slot.
@@ -58,15 +58,19 @@ public final class MiscRenderer implements InventoryRenderer {
                 break;
             }
             ui.buildMarkerItem(player, race, MarkerKind.CHECKPOINT, index)
-                .ifPresent(stamped -> inventory.setItem(slot, stamped));
+                    .ifPresent(stamped -> inventory.setItem(slot, stamped));
         }
 
         ItemStack leaderboard = ui.firstByReference(inventory, "rally:ui/leaderboard");
         if (leaderboard != null) {
-            ui.rename(leaderboard, loc.text(
-                race.isLeaderboardEnabled() ? "leaderboard_state_on" : "leaderboard_state_off",
-                "{race}", race.name()));
+            ui.rename(
+                    leaderboard,
+                    loc.text(
+                            race.isLeaderboardEnabled()
+                                    ? "leaderboard_state_on"
+                                    : "leaderboard_state_off",
+                            "{race}",
+                            race.name()));
         }
     }
 }
-

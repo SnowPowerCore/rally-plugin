@@ -10,9 +10,8 @@ import java.util.Optional;
 import java.util.UUID;
 
 /**
- * A configured race. Identity is the immutable {@link #id} (slug); the display
- * name may be renamed. Marker lines are grouped by kind; checkpoint lines are
- * ordered by their index.
+ * A configured race. Identity is the immutable {@link #id} (slug); the display name may be renamed.
+ * Marker lines are grouped by kind; checkpoint lines are ordered by their index.
  */
 public final class RaceDefinition {
 
@@ -20,24 +19,35 @@ public final class RaceDefinition {
     private String name;
     private boolean leaderboardEnabled;
     private final List<MarkerLine> markers;
+
     /** Allowed EntityType names (uppercase); empty = on foot and any mount. */
     private final List<String> vehicles;
+
     /** When true, a run is cancelled if the racer dismounts mid-race. */
     private boolean cancelOnDismount;
+
     private RaceStage stage = RaceStage.SETUP;
+
     /** Number of ordered checkpoints (checkpoint marker lines 0..count-1). */
     private int checkpointCount = 0;
+
     /** Vertical capture tolerance in blocks; 0 = step exactly on the marker. */
     private int captureAreaY = 0;
+
     private final List<RacerEntry> racers = new ArrayList<>();
+
     /** Configured block material per marker kind (Material enum names). */
     private final Map<String, String> markerMaterials = new LinkedHashMap<>();
+
     /** Beam color of the lit checkpoint/finish markers; see {@link BeaconColor}. */
     private BeaconColor beaconColor = BeaconColor.OFF;
+
     /** Whether a racer may start a run while another run is still active. */
     private boolean concurrentRuns = true;
+
     /** Creator of the race; null on legacy races (manageable by anyone). */
     private UUID ownerUuid;
+
     /** Display name of {@link #ownerUuid} at creation time. */
     private String ownerName;
 
@@ -95,7 +105,8 @@ public final class RaceDefinition {
         if (materialName == null || materialName.isBlank()) {
             markerMaterials.remove(kind.name());
         } else {
-            markerMaterials.put(kind.name(), materialName.trim().toUpperCase(java.util.Locale.ROOT));
+            markerMaterials.put(
+                    kind.name(), materialName.trim().toUpperCase(java.util.Locale.ROOT));
         }
     }
 
@@ -131,9 +142,8 @@ public final class RaceDefinition {
     }
 
     /**
-     * Ownership rule: races without an owner (created before ownership
-     * existed, or by console) can be managed by anyone; owned races only by
-     * their owner. Console always passes.
+     * Ownership rule: races without an owner (created before ownership existed, or by console) can
+     * be managed by anyone; owned races only by their owner. Console always passes.
      */
     public boolean isManageableBy(UUID playerId, boolean console) {
         return console || ownerUuid == null || ownerUuid.equals(playerId);
@@ -162,7 +172,7 @@ public final class RaceDefinition {
     /** True when the race has start + finish lines and at least one racer. */
     public boolean hasStartAndFinish() {
         return startLine().map(line -> !line.isEmpty()).orElse(false)
-            && finishLine().map(line -> !line.isEmpty()).orElse(false);
+                && finishLine().map(line -> !line.isEmpty()).orElse(false);
     }
 
     public List<String> vehicles() {
@@ -237,17 +247,18 @@ public final class RaceDefinition {
 
     public Optional<MarkerLine> line(MarkerKind kind, int index) {
         return markers.stream()
-            .filter(line -> line.kind() == kind && line.index() == index)
-            .findFirst();
+                .filter(line -> line.kind() == kind && line.index() == index)
+                .findFirst();
     }
 
     public MarkerLine ensureLine(MarkerKind kind, int index) {
-        return line(kind, index).orElseGet(() -> {
-            MarkerLine created = new MarkerLine(kind, index, new ArrayList<>());
-            markers.add(created);
-            sortMarkers();
-            return created;
-        });
+        return line(kind, index)
+                .orElseGet(() -> {
+                    MarkerLine created = new MarkerLine(kind, index, new ArrayList<>());
+                    markers.add(created);
+                    sortMarkers();
+                    return created;
+                });
     }
 
     public Optional<MarkerLine> startLine() {
@@ -261,24 +272,22 @@ public final class RaceDefinition {
     /** Checkpoint lines ordered by index, empty lines excluded. */
     public List<MarkerLine> checkpointLines() {
         return markers.stream()
-            .filter(line -> line.kind() == MarkerKind.CHECKPOINT && !line.isEmpty())
-            .sorted(Comparator.comparingInt(MarkerLine::index))
-            .toList();
+                .filter(line -> line.kind() == MarkerKind.CHECKPOINT && !line.isEmpty())
+                .sorted(Comparator.comparingInt(MarkerLine::index))
+                .toList();
     }
 
     /** Checkpoint marker lines within the configured count, ordered by index. */
     public List<MarkerLine> activeCheckpointLines() {
-        return checkpointLines().stream()
-            .filter(line -> line.index() < checkpointCount)
-            .toList();
+        return checkpointLines().stream().filter(line -> line.index() < checkpointCount).toList();
     }
 
     public String world() {
         return markers.stream()
-            .flatMap(line -> line.blocks().stream())
-            .map(BlockRef::world)
-            .findFirst()
-            .orElse(null);
+                .flatMap(line -> line.blocks().stream())
+                .map(BlockRef::world)
+                .findFirst()
+                .orElse(null);
     }
 
     private void sortMarkers() {

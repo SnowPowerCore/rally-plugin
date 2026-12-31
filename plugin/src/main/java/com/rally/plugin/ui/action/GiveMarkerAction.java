@@ -8,10 +8,9 @@ import com.rally.plugin.runtime.place.MarkerCodec;
 import com.rally.plugin.ui.UiComponents;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.Optional;
 import org.bukkit.Material;
 import org.bukkit.inventory.ItemStack;
-
-import java.util.Optional;
 
 /** Hands out a race-stamped marker block item. */
 @Singleton
@@ -41,7 +40,9 @@ public final class GiveMarkerAction implements EditorAction {
         if (race == null) {
             return;
         }
-        Material material = com.rally.infrastructure.parse.Materials.material(race.markerMaterial(kind)).orElse(null);
+        Material material =
+                com.rally.infrastructure.parse.Materials.material(race.markerMaterial(kind))
+                        .orElse(null);
         if (material == null) {
             return;
         }
@@ -54,9 +55,15 @@ public final class GiveMarkerAction implements EditorAction {
             MarkerCodec.stampItem(meta, race.id(), kind, index);
         });
         context.player().getInventory().addItem(stamped);
-        context.player().sendMessage(loc.format("marker_given",
-            "{item}", label,
-            "{kind}", loc.kind(kind),
-            "{race}", race.name()));
+        context.player()
+                .sendMessage(
+                        loc.format(
+                                "marker_given",
+                                "{item}",
+                                label,
+                                "{kind}",
+                                loc.kind(kind),
+                                "{race}",
+                                race.name()));
     }
 }

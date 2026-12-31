@@ -1,8 +1,8 @@
 package com.rally.infrastructure.inv;
 
 /**
- * One item placement inside an inventory definition: either a referenceId
- * lookup or an inline material/amount.
+ * One item placement inside an inventory definition: either a referenceId lookup or an inline
+ * material/amount.
  */
 public final class InvSlot {
 

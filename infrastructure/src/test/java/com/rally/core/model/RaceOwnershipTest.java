@@ -1,17 +1,16 @@
 package com.rally.core.model;
 
+import static org.assertj.core.api.Assertions.assertThat;
+
 import com.google.gson.Gson;
 import com.rally.infrastructure.storage.JsonRaceRepository;
 import com.rally.infrastructure.storage.JsonStore;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.io.TempDir;
-
 import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 import java.util.logging.Logger;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 class RaceOwnershipTest {
 
@@ -19,8 +18,7 @@ class RaceOwnershipTest {
     private static final UUID OWNER = UUID.nameUUIDFromBytes("owner".getBytes());
     private static final UUID OTHER = UUID.nameUUIDFromBytes("other".getBytes());
 
-    @TempDir
-    Path dataFolder;
+    @TempDir Path dataFolder;
 
     @Test
     void newRaceHasNoOwner() {
@@ -51,7 +49,8 @@ class RaceOwnershipTest {
 
     @Test
     void ownerSurvivesRepositoryRoundTrip() {
-        JsonRaceRepository repository = new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG);
+        JsonRaceRepository repository =
+                new JsonRaceRepository(dataFolder, new JsonStore(new Gson(), LOG), LOG);
         RaceDefinition race = new RaceDefinition("monaco", "Monaco GP");
         race.setOwner(OWNER, "SnowCore");
 

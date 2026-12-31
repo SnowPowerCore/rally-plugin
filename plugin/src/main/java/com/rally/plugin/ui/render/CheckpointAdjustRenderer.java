@@ -3,7 +3,6 @@ package com.rally.plugin.ui.render;
 import com.rally.core.model.RaceDefinition;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
-import com.rally.plugin.ui.RaceUiService;
 import com.rally.plugin.ui.UiComponents;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
@@ -32,11 +31,17 @@ public final class CheckpointAdjustRenderer implements InventoryRenderer {
     }
 
     @Override
-    public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+    public void render(
+            Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         ItemStack current = ui.firstByReference(inventory, "rally:ui/num_current");
         if (current != null) {
-            ui.rename(current, messages.forPlayer(player).text("checkpoint_count_current", "{count}", String.valueOf(race.checkpointCount())));
+            ui.rename(
+                    current,
+                    messages.forPlayer(player)
+                            .text(
+                                    "checkpoint_count_current",
+                                    "{count}",
+                                    String.valueOf(race.checkpointCount())));
         }
     }
 }
-

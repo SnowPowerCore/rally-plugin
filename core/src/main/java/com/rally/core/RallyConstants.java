@@ -1,16 +1,12 @@
 package com.rally.core;
 
+import java.util.Objects;
 import org.bukkit.NamespacedKey;
 
-import java.util.Objects;
-
-/**
- * Stable identifiers and file names for the rally plugin.
- */
+/** Stable identifiers and file names for the rally plugin. */
 public final class RallyConstants {
 
-    private RallyConstants() {
-    }
+    private RallyConstants() {}
 
     public static final String NAMESPACE = "rally";
 
@@ -33,8 +29,13 @@ public final class RallyConstants {
     public static final String ITEM_REFERENCE_PDC_KEY = "item_reference";
     public static final String BLOCK_KIND_PDC_KEY = "block_kind";
     public static final String BLOCK_MATERIAL_PDC_KEY = "block_material";
+
     /** Item PDC key for the beacon color a picker entry applies. */
     public static final String BEACON_COLOR_PDC_KEY = "beacon_color";
+
+    /** Item PDC key for the vehicle type a picker entry applies to. */
+    public static final String VEHICLE_TYPE_PDC_KEY = "vehicle_type";
+
     /** Item PDC key for generic editor navigation: target layout id. */
     public static final String EDITOR_LAYOUT_PDC_KEY = "editor_layout";
 

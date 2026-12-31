@@ -1,10 +1,9 @@
 package com.rally.infrastructure.storage;
 
-import org.junit.jupiter.api.Test;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import com.rally.core.model.RaceRun;
-
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.Test;
 
 class RaceRunTest {
 

@@ -1,15 +1,12 @@
 package com.rally.infrastructure.item;
 
 import com.google.gson.JsonObject;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * One entry of the items JSON (omega-item-loader compatible schema).
- */
+/** One entry of the items JSON (omega-item-loader compatible schema). */
 public final class ItemDefinition {
 
     private String id = "";
@@ -18,10 +15,13 @@ public final class ItemDefinition {
     private int amount = 1;
     private String name = null;
     private List<String> lore = new ArrayList<>();
+
     /** Optional localized name overrides, keyed by locale code ({@code ru}). */
     private Map<String, String> nameLocales = new LinkedHashMap<>();
+
     /** Optional localized lore overrides, keyed by locale code. */
     private Map<String, List<String>> loreLocales = new LinkedHashMap<>();
+
     private Map<String, Integer> enchants = new LinkedHashMap<>();
     private Boolean unbreakable = null;
     private List<String> flags = new ArrayList<>();

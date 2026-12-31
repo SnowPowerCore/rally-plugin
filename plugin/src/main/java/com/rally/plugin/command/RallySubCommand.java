@@ -3,9 +3,7 @@ package com.rally.plugin.command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
-/**
- * One subcommand of {@code /rally}. Unit of logic: parse, validate, act.
- */
+/** One subcommand of {@code /rally}. Unit of logic: parse, validate, act. */
 public abstract class RallySubCommand {
 
     private final String name;

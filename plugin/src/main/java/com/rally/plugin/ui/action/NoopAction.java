@@ -8,10 +8,8 @@ import jakarta.inject.Singleton;
 public final class NoopAction implements EditorAction {
 
     @Inject
-    public NoopAction() {
-    }
+    public NoopAction() {}
 
     @Override
-    public void execute(EditorActionContext context) {
-    }
+    public void execute(EditorActionContext context) {}
 }

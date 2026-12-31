@@ -6,19 +6,17 @@ import com.rally.core.model.RaceDefinition;
 import com.rally.plugin.runtime.Messages.Localized;
 import com.rally.plugin.ui.InventoryRenderer;
 import com.rally.plugin.ui.RaceEditorHolder;
-import com.rally.plugin.ui.RaceUiService;
 import com.rally.plugin.ui.UiComponents;
 import jakarta.inject.Inject;
 import jakarta.inject.Singleton;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.persistence.PersistentDataType;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.List;
 
 /** Multi-page list of every placeable block material for marker picking. */
 @Singleton
@@ -43,7 +41,8 @@ public final class BlocksRenderer implements InventoryRenderer {
     }
 
     @Override
-    public void render(Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
+    public void render(
+            Player player, Inventory inventory, RaceDefinition race, RaceEditorHolder holder) {
         MarkerKind kind = parseKind(holder.arg());
         if (kind == null) {
             return;
@@ -51,8 +50,10 @@ public final class BlocksRenderer implements InventoryRenderer {
 
         List<Material> placeable = new ArrayList<>();
         for (Material material : Material.values()) {
-            if (material.isBlock() && material.isItem() && !material.isAir()
-                && !material.name().startsWith("LEGACY_")) {
+            if (material.isBlock()
+                    && material.isItem()
+                    && !material.isAir()
+                    && !material.name().startsWith("LEGACY_")) {
                 placeable.add(material);
             }
         }
@@ -69,16 +70,29 @@ public final class BlocksRenderer implements InventoryRenderer {
     private ItemStack icon(Localized loc, RaceDefinition race, MarkerKind kind, Material material) {
         ItemStack icon = new ItemStack(material);
         icon.editMeta(meta -> {
-            String label = race.markerMaterial(kind).equals(material.name())
-                ? loc.text("blocks_entry_selected", "{material}", ui.prettyMaterial(material))
-                : loc.text("blocks_entry", "{material}", ui.prettyMaterial(material));
+            String label =
+                    race.markerMaterial(kind).equals(material.name())
+                            ? loc.text(
+                                    "blocks_entry_selected",
+                                    "{material}",
+                                    ui.prettyMaterial(material))
+                            : loc.text("blocks_entry", "{material}", ui.prettyMaterial(material));
             ui.rename(icon, label);
-            meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
-                PersistentDataType.STRING, "pick_block");
-            meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.BLOCK_KIND_PDC_KEY),
-                PersistentDataType.STRING, kind.name());
-            meta.getPersistentDataContainer().set(RallyConstants.key(RallyConstants.BLOCK_MATERIAL_PDC_KEY),
-                PersistentDataType.STRING, material.name());
+            meta.getPersistentDataContainer()
+                    .set(
+                            RallyConstants.key(RallyConstants.EDITOR_ACTION_PDC_KEY),
+                            PersistentDataType.STRING,
+                            "pick_block");
+            meta.getPersistentDataContainer()
+                    .set(
+                            RallyConstants.key(RallyConstants.BLOCK_KIND_PDC_KEY),
+                            PersistentDataType.STRING,
+                            kind.name());
+            meta.getPersistentDataContainer()
+                    .set(
+                            RallyConstants.key(RallyConstants.BLOCK_MATERIAL_PDC_KEY),
+                            PersistentDataType.STRING,
+                            material.name());
         });
         return icon;
     }
